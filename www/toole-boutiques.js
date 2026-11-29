@@ -79,7 +79,7 @@ else{var cm=E("button",BTN2,ic("bag",16)+"Commander");cm.type="button";cm.onclic
 inf.appendChild(E("div","font-size:11px;color:#5b6b82;margin-top:3px;line-height:1.4","Vous payez "+fmt(p.price)+". Frais TÕÕLé 5 % à la charge du vendeur. Le vendeur reçoit "+fmt(Math.round(Number(p.price)*0.95))+"."));c.appendChild(inf);L.appendChild(c)})}
 async function order(s,p,btn){btn.disabled=true;
 try{await A("/rest/v1/business_interest",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},body:JSON.stringify({product_id:p.id,user_id:ME()})})}catch(e){}
-try{await A("/rest/v1/messages",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({sender:ME(),receiver:s.user_id,body:"🛍️ Commande · "+p.name+" · "+fmt(p.price)+"\nBoutique : "+s.shop_name+"\nBonjour, je suis intéressé(e) par ce produit."})});toast("Commande envoyée au vendeur")}catch(e){toast("Envoi impossible, réessaie.")}
+try{await (window.__noMsg||A)("/rest/v1/messages",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({sender:ME(),receiver:s.user_id,body:"🛍️ Commande · "+p.name+" · "+fmt(p.price)+"\nBoutique : "+s.shop_name+"\nBonjour, je suis intéressé(e) par ce produit."})});toast("Commande envoyée au vendeur")}catch(e){toast("Envoi impossible, réessaie.")}
 btn.disabled=false}
 function addView(s,own){
 var t=th(),b=shell("Nouveau produit",function(){shopView(s,own)}),blob=null;

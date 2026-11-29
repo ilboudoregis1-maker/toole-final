@@ -187,7 +187,7 @@ window.__e2ePlain=window.__e2ePlain||{};window.__e2ePlain[ref]=1;try{await windo
 try{await A("/rest/v1/business_orders?id=eq."+r.id,{method:"PATCH",headers:{Prefer:"return=minimal"},
 body:JSON.stringify({statut:"paye",proof_ref:ref,paid_at:new Date().toISOString()})})}
 catch(e){pd.disabled=false;toast("Envoi impossible, réessaie.");return}
-try{await A("/rest/v1/messages",{method:"POST",headers:{Prefer:"return=minimal"},
+try{await (window.__noMsg||A)("/rest/v1/messages",{method:"POST",headers:{Prefer:"return=minimal"},
 body:JSON.stringify({sender:ME(),receiver:r.seller_id,body:"✅ "+(r.buyer_name||"Un client")+
 " a payé « "+r.product_name+" » ("+fmt(r.price)+").\nLa capture est dans Commandes reçues."})})}catch(e){
 }
@@ -212,7 +212,7 @@ shop_name:s.shop_name,seller_id:s.user_id,buyer_id:ME(),buyer_name:by})});row=Ar
 if(!row||!row.id){go.disabled=false;toast("Commande impossible, réessaie.");return}
 try{await A("/rest/v1/business_interest",{method:"POST",headers:{Prefer:"resolution=ignore-duplicates,return=minimal"},
 body:JSON.stringify({product_id:p.id,user_id:ME()})})}catch(e){}
-try{await A("/rest/v1/messages",{method:"POST",headers:{Prefer:"return=minimal"},
+try{await (window.__noMsg||A)("/rest/v1/messages",{method:"POST",headers:{Prefer:"return=minimal"},
 body:JSON.stringify({sender:ME(),receiver:s.user_id,body:"🛍️ Commande · "+p.name+
 " · "+fmt(p.price)+"\nBoutique : "+s.shop_name+"\nDe : "+by+"\nEn attente de paiement."})})}catch(e){
 }
