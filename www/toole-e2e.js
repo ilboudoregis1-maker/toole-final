@@ -166,6 +166,7 @@
     else { row.body = await enc1(row.receiver, plain); if (rt) row.reply_text = await enc1(row.receiver, rt); }
     pset(row.body, orig);
   }
+  window.__e2ePub = function (id) { return peerPub(id).catch(function () { return null; }); };
   window.__e2eHasKey = async function (id) { try { return !!(await shared(id)); } catch (x) { return false; } };
   var prev = window.fetch.bind(window);
   window.fetch = async function (input, init) {
