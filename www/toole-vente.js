@@ -92,5 +92,7 @@ b=E("button","position:fixed;right:14px;bottom:140px;z-index:9998;padding:9px 14
 b.id="tvFab";b.type="button";b.onclick=list;D.body.appendChild(b)}
 function hook(){var T=window.TooleCmd;if(T&&!T.__v){T.__orig=T.order;T.order=function(s,p){start(s,p)};T.__v=1}}
 setInterval(hook,500);setInterval(fab,700);setInterval(poll,4000);hook();
+try{var PN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.PushNotifications;if(PN&&PN.createChannel)PN.createChannel({id:"sonnerie",name:"Sonnerie clients",description:"Un client veut un produit",importance:5,sound:"toole_ring.wav",visibility:1,vibration:true,lights:true})}catch(e){}
+D.addEventListener("visibilitychange",function(){if(!D.hidden)setTimeout(poll,300)});
 window.TooleVente={list:list,start:start};
 })();
