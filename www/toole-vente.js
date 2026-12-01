@@ -12,7 +12,7 @@ var BTN="border:0;border-radius:14px;padding:12px 16px;font-weight:800;font-size
 function shell(title,sub,onBack){
 var o=E("div","position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;background:#f4f7fb;color:#0f172a;font-family:system-ui,sans-serif");
 var h=E("div","display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:#fff;border-bottom:1px solid #e2e8f0");
-var b=E("button","border:0;background:#eef2f7;border-radius:12px;width:40px;height:40px;font-size:22px","‹");b.type="button";
+var b=E("button","border:0;background:#eef2f7;color:#0f172a;flex:none;border-radius:12px;width:40px;height:40px;font-size:22px","‹");b.type="button";
 b.onclick=function(){if(onBack)onBack();o.remove()};
 h.appendChild(b);
 h.appendChild(E("div","min-width:0;flex:1","<div style='font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+esc(title)+"</div><div style='font-size:12px;opacity:.7'>"+esc(sub||"")+"</div>"));
@@ -22,16 +22,16 @@ var buyer=conv.buyer_id===ME();
 var sh=shell(conv.product_name+" · "+fmt(conv.price),(buyer?"Boutique : ":"Client · ")+(conv.shop_name||""),function(){clearInterval(TM)});
 var o=sh.o,L=E("div","flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px");o.appendChild(L);
 var bar=E("div","display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #e2e8f0");
-var inp=E("input","flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:14px;padding:12px;font-size:16px");inp.placeholder="Écrire un message";
-var sd=E("button",BTN,"Envoyer");sd.type="button";bar.appendChild(inp);bar.appendChild(sd);o.appendChild(bar);
+var inp=E("input","flex:1;min-width:0;width:auto;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:14px;padding:12px;font-size:16px");inp.placeholder="Écrire un message";
+var sd=E("button",BTN+";width:auto;flex:none","Envoyer");sd.type="button";bar.appendChild(inp);bar.appendChild(sd);o.appendChild(bar);
 var pay=null;
 if(buyer){
-var ring=E("button","border:0;border-radius:999px;padding:8px 14px;font-weight:800;background:#16a34a;color:#fff","📞 Sonner");ring.type="button";
+var ring=E("button","border:0;border-radius:999px;padding:8px 14px;font-weight:800;background:#16a34a;color:#fff;width:auto;flex:none","📞 Sonner");ring.type="button";
 ring.onclick=async function(){ring.disabled=true;
 try{await A("/rest/v1/vente_ring",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({conv_id:conv.id,caller:ME(),callee:conv.seller_id,product_name:conv.product_name})});say("Ça sonne chez le vendeur…")}catch(e){say("Impossible de sonner")}
 setTimeout(function(){ring.disabled=false},20000)};
 sh.h.appendChild(ring);
-pay=E("button","position:absolute;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:none;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:15px;background:#f59e0b;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:2","💳 Payer");pay.type="button";
+pay=E("button","position:absolute;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));display:none;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:15px;width:auto;background:#f59e0b;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:2","💳 Payer");pay.type="button";
 pay.onclick=function(){var T=window.TooleCmd&&window.TooleCmd.__orig;if(!T){say("Paiement indisponible");return}
 T({user_id:conv.seller_id,shop_name:conv.shop_name},{id:conv.product_id,name:conv.product_name,price:conv.price})};
 o.appendChild(pay)}
@@ -62,7 +62,7 @@ try{r=await A("/rest/v1/vente_conv?select=*&or=(buyer_id.eq."+ME()+",seller_id.e
 if(!Array.isArray(r)){L.textContent="Impossible de charger.";return}
 if(!r.length){L.textContent="Aucune conversation.";return}
 L.innerHTML="";
-r.forEach(function(c){var b=E("button","text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:14px;padding:12px","<b>"+esc(c.product_name)+"</b><div style='font-size:12px;opacity:.7'>"+(c.buyer_id===ME()?"Achat":"Vente")+" · "+esc(c.shop_name||"")+" · "+fmt(c.price)+"</div>");b.type="button";
+r.forEach(function(c){var b=E("button","text-align:left;display:block;width:100%;color:#0f172a;border:1px solid #e2e8f0;background:#fff;border-radius:14px;padding:12px","<b>"+esc(c.product_name)+"</b><div style='font-size:12px;opacity:.7'>"+(c.buyer_id===ME()?"Achat":"Vente")+" · "+esc(c.shop_name||"")+" · "+fmt(c.price)+"</div>");b.type="button";
 b.onclick=function(){sh.o.remove();openConv(c)};L.appendChild(b)})}
 function patch(id,s){A("/rest/v1/vente_ring?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:s})}).catch(function(){})}
 function incoming(r){
