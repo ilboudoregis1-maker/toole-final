@@ -19,7 +19,7 @@ h.appendChild(b);h.appendChild(E("div","font-weight:800;font-size:19px",title));
 var body=E("div","max-width:460px;margin:0 auto");o.appendChild(body);D.body.appendChild(o);return{o:o,b:body}}
 function ask(){
 var s=shell("Mot de passe oublié"),b=s.b,em=D.getElementById("em");
-b.appendChild(E("p","line-height:1.5;opacity:.85","Saisis ton numéro. L’équipe TÕÕLé vérifie que c’est bien toi, puis t’envoie un code valable 30 minutes."));
+b.appendChild(E("p","line-height:1.5;opacity:.85","Saisis ton numéro. L’équipe TÕÕLé vérifie que c’est bien toi, puis t’envoie un code valable 7 jours."));
 var inp=E("input",INP);inp.type="tel";inp.inputMode="tel";inp.placeholder="Numéro de téléphone";inp.value=em?em.value:"";b.appendChild(inp);
 var er=E("div","color:#dc2626;font-size:14px;min-height:18px");b.appendChild(er);
 var go=E("button",BTN,"Envoyer la demande");go.type="button";b.appendChild(go);
