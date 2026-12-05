@@ -1,10 +1,11 @@
-/* TÕÕLé ID v4 — écran moderne, confidentialité, carte à imprimer soi-même (PDF).
+/* TÕÕLé ID v4.1 — écran moderne, confidentialité, carte à imprimer soi-même (PDF).
    Charger après toole-id.js. Remplace TooleID.open. N'utilise ni alert() ni confirm() (illisibles dans l'app). */
 (function(){
   var SITE='https://ilboudoregis1-maker.github.io/toole-officiel/';
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function J(o){return JSON.stringify(o)}
   function cap(){return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()}
+  function plug(n){var C=window.Capacitor;if(!C)return null;if(C.Plugins&&C.Plugins[n])return C.Plugins[n];try{return C.registerPlugin?C.registerPlugin(n):null}catch(e){return null}}
 
   // ---------- Style
   if(!document.getElementById('tid-css')){var st=document.createElement('style');st.id='tid-css';st.textContent=
@@ -42,27 +43,27 @@
   function toast(m){var t=document.createElement('div');t.className='tid-toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},3200)}
   window.TooleIDToast=toast;
   function ask(m,ok){return new Promise(function(res){var o=document.createElement('div');o.className='tid-ov';
-    o.innerHTML='<div class="tid-dlg"><p>'+esc(m)+'</p><div class="r"><button class="n" style="background:#eef3ff;color:#0a2a66">Annuler</button><button class="y" style="background:#c4281c;color:#fff">'+esc(ok||'OK')+'</button></div></div>';
-    document.body.appendChild(o);o.querySelector('.n').onclick=function(){o.remove();res(false)};o.querySelector('.y').onclick=function(){o.remove();res(true)}})}
+    o.innerHTML='<div class="tid-dlg"><p>'+esc(m)+'</p><div class="r"><button class="tid-n" style="background:#eef3ff;color:#0a2a66">Annuler</button><button class="tid-y" style="background:#c4281c;color:#fff">'+esc(ok||'OK')+'</button></div></div>';
+    document.body.appendChild(o);o.querySelector('.tid-n').onclick=function(){o.remove();res(false)};o.querySelector('.tid-y').onclick=function(){o.remove();res(true)}})}
   function screen(title,body,bar){
     var ov=document.createElement('div');ov.className='tid-scr';
-    ov.innerHTML='<div class="tid-top"><button class="tid-back x"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a2a66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="tid-h">'+title+'</h2></div><div class="bd">'+body+'</div>'+(bar?'<div class="tid-bar">'+bar+'</div>':'');
-    document.body.appendChild(ov);ov.querySelector('.x').onclick=function(){ov.remove()};return ov}
+    ov.innerHTML='<div class="tid-top"><button class="tid-back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a2a66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="tid-h">'+title+'</h2></div><div class="bd">'+body+'</div>'+(bar?'<div class="tid-bar">'+bar+'</div>':'');
+    document.body.appendChild(ov);ov.querySelector('.tid-back').onclick=function(){ov.remove()};return ov}
 
   // ---------- Enregistrer / partager un fichier (le téléchargement direct ne marche pas dans l'app)
   function b64(blob){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1])};r.onerror=ko;r.readAsDataURL(blob)})}
   async function saveFile(blob,name){
     if(cap()){
-      var FS=Capacitor.registerPlugin('Filesystem'),SH=Capacitor.registerPlugin('Share');
+      var FS=plug('Filesystem'),SH=plug('Share');if(!FS||!SH)throw new Error('plugin fichier indisponible');
       var w=await FS.writeFile({path:name,data:await b64(blob),directory:'CACHE'});
       await SH.share({title:name,url:w.uri,dialogTitle:'Enregistrer ou imprimer ma carte'});
     }else dlBlob(blob,name)}
   async function shareLink(u){
     try{
-      if(cap()){await Capacitor.registerPlugin('Share').share({title:'Mon TÕÕLé ID',text:'Voici mon TÕÕLé ID',url:u,dialogTitle:'Partager mon TÕÕLé ID'})}
+      if(cap()){var SH=plug('Share');if(!SH)throw new Error('partage indisponible');await SH.share({title:'Mon TÕÕLé ID',text:'Voici mon TÕÕLé ID',url:u,dialogTitle:'Partager mon TÕÕLé ID'})}
       else if(navigator.share){await navigator.share({title:'TÕÕLé ID',url:u})}
       else{await navigator.clipboard.writeText(u);toast('Lien copié')}
-    }catch(e){if(!/cancel|abort|dismiss/i.test(String(e&&(e.message||e))))toast('Partage impossible')}}
+    }catch(e){if(!/cancel|abort|dismiss/i.test(String(e&&(e.message||e))))toast('Partage impossible : '+(e.message||e))}}
 
   // ---------- Carte physique (canvas 300 dpi : 1011 x 638 px = 85,6 x 54 mm)
   function img(src){return new Promise(function(ok,ko){var i=new Image();i.onload=function(){ok(i)};i.onerror=ko;i.src=src})}
@@ -119,8 +120,8 @@
     T.forEach(function(t){h+='<div class="tid-sr"><span>'+t[1]+'</span><label class="tid-sw"><input type="checkbox" data-k="'+t[0]+'" '+(v[t[0]]?'checked':'')+'><span></span></label></div>'});
     h+='</div><div class="tid-h" style="font-size:17px;margin:6px 2px">Informations à partager</div>';
     F.forEach(function(f){h+='<label class="tid-lb">'+f[1]+'</label>'+(f[2]==='ta'?'<textarea data-f="'+f[0]+'" class="tid-in tid-ta">'+esc(v[f[0]])+'</textarea>':'<input data-f="'+f[0]+'" class="tid-in" value="'+esc(v[f[0]])+'">')});
-    var ov=screen('Confidentialité',h,'<button class="tid-btn sv">Enregistrer</button>');
-    ov.querySelector('.sv').onclick=async function(){var p={};
+    var ov=screen('Confidentialité',h,'<button class="tid-btn tid-sv">Enregistrer</button>');
+    ov.querySelector('.tid-sv').onclick=async function(){var p={};
       ov.querySelectorAll('[data-k]').forEach(function(i){p[i.dataset.k]=i.checked});
       ov.querySelectorAll('[data-f]').forEach(function(i){var x=(i.value!==undefined?i.value:i.textContent)||'';p[i.dataset.f]=x.trim()||null});
       try{await TooleID.saveVisibility(p);toast('Enregistré ✓');ov.remove()}catch(e){toast('Erreur : '+(e.message||e))}}}
@@ -128,13 +129,13 @@
   async function card(id){
     var tp=(await api('/rest/v1/toole_card_templates?select=*&active=eq.true&order=id'))||[],cur=tp[0]||{id:1,accent:'#1565FF'};
     var d=await myCardData(id);
-    var h='<p class="tid-hint">Télécharge ta carte en PDF, puis imprime-la chez toi ou dans n\'importe quel secrétariat. Le PDF contient 10 cartes à découper.</p><div class="pv"></div><div class="tid-chips">'+
+    var h='<p class="tid-hint">Télécharge ta carte en PDF, puis imprime-la chez toi ou dans n\'importe quel secrétariat. Le PDF contient 10 cartes à découper.</p><div class="tid-pv"></div><div class="tid-chips">'+
       tp.map(function(t){return '<div class="tid-chp" data-t="'+t.id+'" data-a="'+esc(t.accent)+'" style="border-color:'+esc(t.accent)+';color:'+esc(t.accent)+'">'+esc(t.name)+'</div>'}).join('')+'</div>';
-    var ov=screen('Ma carte',h,'<button class="tid-btn d1">Télécharger ma carte (PDF)</button>'),pv=ov.querySelector('.pv');
+    var ov=screen('Ma carte',h,'<button class="tid-btn tid-d1">Télécharger ma carte (PDF)</button>'),pv=ov.querySelector('.tid-pv');
     function mark(){ov.querySelectorAll('[data-t]').forEach(function(b){var on=b.dataset.t==cur.id;b.style.background=on?b.dataset.a:'#fff';b.style.color=on?'#fff':b.dataset.a})}
     async function show(){pv.innerHTML='';var c=await drawCard(d,cur.accent);c.style.cssText='width:100%;border-radius:16px;box-shadow:0 10px 24px rgba(10,42,102,.25);display:block';pv.appendChild(c);mark()}
     ov.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){cur=tp.filter(function(t){return t.id==b.dataset.t})[0];show()}});
-    ov.querySelector('.d1').onclick=async function(){
+    ov.querySelector('.tid-d1').onclick=async function(){
       try{var c=await drawCard(d,cur.accent),L=[];for(var i=0;i<10;i++)L.push(c);
         toast('Préparation du PDF…');await saveFile(pdfCards(L),'ma-carte-toole-id.pdf')}
       catch(e){if(!/cancel|dismiss/i.test(String(e&&(e.message||e))))toast('Erreur : '+(e.message||e))}};
@@ -147,11 +148,11 @@
     var h='<div class="tid-card"><span class="tid-chip">'+(off?'SUSPENDU':'TÕÕLé ID · ACTIF')+'</span><div class="tid-qr">'+TooleID.qrSvg(id.public_token)+'</div>'+
       '<div style="font-size:21px;font-weight:800">'+esc(p.name||p.pseudo||'')+'</div>'+(p.pseudo?'<div style="opacity:.85;margin-top:2px">@'+esc(p.pseudo)+'</div>':'')+
       '<div style="margin-top:10px;font-family:monospace;font-size:13px;opacity:.9">'+esc(id.id_number)+'</div></div>'+
-      '<div class="tid-tiles"><div class="tid-tile b1"><b>📤</b>Partager</div>'+(window.TooleIDScan?'<div class="tid-tile b2"><b>📷</b>Scanner</div>':'<div class="tid-tile" style="opacity:.4"><b>📷</b>Scanner</div>')+'<div class="tid-tile b3"><b>🪪</b>Ma carte</div></div>'+
-      '<div class="tid-row b4"><span>🔒 Confidentialité</span><i>›</i></div><div class="tid-row d b7"><span>♻️ Remplacer mon QR Code</span><i>›</i></div>';
+      '<div class="tid-tiles"><div class="tid-tile tid-a1"><b>📤</b>Partager</div>'+(window.TooleIDScan?'<div class="tid-tile tid-a2"><b>📷</b>Scanner</div>':'<div class="tid-tile" style="opacity:.4"><b>📷</b>Scanner</div>')+'<div class="tid-tile tid-a3"><b>🪪</b>Ma carte</div></div>'+
+      '<div class="tid-row tid-a4"><span>🔒 Confidentialité</span><i>›</i></div><div class="tid-row d tid-a7"><span>♻️ Remplacer mon QR Code</span><i>›</i></div>';
     var ov=screen('TÕÕLé ID',h);function on(c,f){var e=ov.querySelector(c);if(e)e.onclick=f}
-    on('.b1',function(){shareLink(link)});on('.b2',function(){window.TooleIDScan()});on('.b3',function(){card(id)});on('.b4',privacy);
-    on('.b7',async function(){if(!(await ask("L'ancien QR ne fonctionnera plus. Les cartes déjà imprimées seront à refaire. Continuer ?",'Remplacer')))return;
+    on('.tid-a1',function(){shareLink(link)});on('.tid-a2',function(){window.TooleIDScan()});on('.tid-a3',function(){card(id)});on('.tid-a4',privacy);
+    on('.tid-a7',async function(){if(!(await ask("L'ancien QR ne fonctionnera plus. Les cartes déjà imprimées seront à refaire. Continuer ?",'Remplacer')))return;
       try{await TooleID.rotateQR();ov.remove();hub();toast('QR remplacé ✓')}catch(e){toast('Erreur : '+(e.message||e))}})}
 
   function wait(){if(window.TooleID){window.TooleID.open=function(){hub().catch(function(e){toast('Erreur : '+(e.message||e))})}}else setTimeout(wait,300)}

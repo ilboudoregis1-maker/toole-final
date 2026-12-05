@@ -13,11 +13,13 @@
       '<div style="font-size:21px;font-weight:800">'+esc(nm)+(d.certified?' ✓':(d.verified?' ✓':''))+'</div>'+(d.pseudo?'<div style="color:#5b6b85">@'+esc(d.pseudo)+'</div>':'')+
       '<div style="margin:10px 0;font-family:monospace;font-size:12px;color:#5b6b85">'+esc(d.id_number)+'</div>'+
       (d.bio?'<div style="margin:8px 0;font-size:15px">'+esc(d.bio)+'</div>':'')+row('💼',[d.job,d.company].filter(Boolean).join(' · '))+row('📞',d.phone)+row('✉️',d.email)+
-      '<div class="x" style="margin-top:18px;padding:15px;border-radius:16px;background:#1565FF;color:#fff;font-weight:800;cursor:pointer">Fermer</div></div>';
-    document.body.appendChild(ov);ov.querySelector('.x').onclick=function(){ov.remove()}}
+      '<div class="tid-xx" style="margin-top:18px;padding:15px;border-radius:16px;background:#1565FF;color:#fff;font-weight:800;cursor:pointer">Fermer</div></div>';
+    document.body.appendChild(ov);ov.querySelector('.tid-xx').onclick=function(){ov.remove()}}
   async function scan(){
-    if(!(window.Capacitor&&Capacitor.registerPlugin&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return T("Le scanner marche seulement dans l'app");
-    var BS=Capacitor.registerPlugin('BarcodeScanner');
+    var C=window.Capacitor;
+    if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return T("Le scanner marche seulement dans l'app");
+    var BS=(C.Plugins&&C.Plugins.BarcodeScanner)||(C.registerPlugin?C.registerPlugin('BarcodeScanner'):null);
+    if(!BS)return T('Scanner indisponible : mets à jour l\'app');
     try{var a=await BS.isGoogleBarcodeScannerModuleAvailable();
       if(!a.available){await BS.installGoogleBarcodeScannerModule();return T('Module de scan en installation. Réessaie dans quelques secondes.')}}catch(e){}
     try{var p=await BS.requestPermissions();if(p.camera!=='granted'&&p.camera!=='limited')return T('Autorise la caméra pour scanner');
