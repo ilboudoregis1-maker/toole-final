@@ -4,6 +4,7 @@
   var SITE='https://ilboudoregis1-maker.github.io/toole-officiel/';
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function J(o){return JSON.stringify(o)}
+  function real(n){return n&&!/^(joueur|player|utilisateur)$/i.test(String(n).trim())?n:null}
   function cap(){return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()}
   function plug(n){var C=window.Capacitor;if(!C)return null;if(C.Plugins&&C.Plugins[n])return C.Plugins[n];try{return C.registerPlugin?C.registerPlugin(n):null}catch(e){return null}}
 
@@ -131,9 +132,9 @@
     x.strokeStyle=deep;x.lineWidth=4;x.beginPath();x.moveTo(90,H*.83);x.quadraticCurveTo(190,H*.815,300,H*.823);x.stroke();
     // identité du porteur
     x.fillStyle=deep;x.font='bold 46px sans-serif';var y=wrap(d.name||d.pseudo||'',420,250,520,54);
-    x.fillStyle=acc;x.font='bold 32px sans-serif';if(d.pseudo&&d.name)x.fillText('@'+d.pseudo,420,y+2);
-    x.fillStyle='#5b6b85';x.font='20px sans-serif';x.fillText('Identifiant',420,y+62);
-    x.fillStyle=deep;x.font='bold 28px monospace';x.fillText(d.id_number||'',420,y+98);
+    var hp=d.pseudo&&d.name;x.fillStyle=acc;x.font='bold 32px sans-serif';if(hp)x.fillText('@'+d.pseudo,420,y+2);
+    x.fillStyle='#5b6b85';x.font='20px sans-serif';x.fillText('Identifiant',420,y+(hp?62:14));
+    x.fillStyle=deep;x.font='bold 28px monospace';x.fillText(d.id_number||'',420,y+(hp?98:50));
     return c}
   // PDF : plusieurs cartes par page A4 (2 x 5), recto seulement, traits de découpe
   function jpg(c){var b=atob(c.toDataURL('image/jpeg',0.95).split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -163,7 +164,7 @@
   async function myCardData(id){
     var p=((await api('/rest/v1/profiles?select=pseudo,name&id=eq.'+me()))||[])[0]||{};
     var v=((await api('/rest/v1/toole_id_visibility?select=*&user_id=eq.'+me()))||[])[0]||{};
-    return {id_number:id.id_number,token:id.public_token,pseudo:p.pseudo,name:v.show_name===false?null:p.name,bio:v.show_bio?v.bio:null,
+    return {id_number:id.id_number,token:id.public_token,pseudo:p.pseudo,name:v.show_name===false?null:real(p.name),bio:v.show_bio?v.bio:null,
       phone:v.show_phone?v.phone:null,email:v.show_email?v.public_email:null,job:v.show_job?v.job:null,company:v.show_job?v.company:null}}
 
   // ---------- Écrans
@@ -201,7 +202,7 @@
     var p={};try{p=((await api('/rest/v1/profiles?select=pseudo,name&id=eq.'+me()))||[])[0]||{}}catch(e){}
     var link=SITE+'id.html?t='+id.public_token,off=id.status==='suspendu';
     var h='<div class="tid-card"><span class="tid-chip">'+(off?'SUSPENDU':'TÕÕLé ID · ACTIF')+'</span><div class="tid-qr">'+TooleID.qrSvg(id.public_token)+'</div>'+
-      '<div style="font-size:21px;font-weight:800">'+esc(p.name||p.pseudo||'')+'</div>'+(p.pseudo?'<div style="opacity:.85;margin-top:2px">@'+esc(p.pseudo)+'</div>':'')+
+      '<div style="font-size:21px;font-weight:800">'+esc(real(p.name)||p.pseudo||'')+'</div>'+(p.pseudo&&real(p.name)?'<div style="opacity:.85;margin-top:2px">@'+esc(p.pseudo)+'</div>':'')+
       '<div style="margin-top:10px;font-family:monospace;font-size:13px;opacity:.9">'+esc(id.id_number)+'</div></div>'+
       '<div class="tid-tiles"><div class="tid-tile tid-a1"><b>📤</b>Partager</div>'+(window.TooleIDScan?'<div class="tid-tile tid-a2"><b>📷</b>Scanner</div>':'<div class="tid-tile" style="opacity:.4"><b>📷</b>Scanner</div>')+'<div class="tid-tile tid-a3"><b>🪪</b>Ma carte</div></div>'+
       '<div class="tid-row tid-a4"><span>🔒 Confidentialité</span><i>›</i></div><div class="tid-row d tid-a7"><span>♻️ Remplacer mon QR Code</span><i>›</i></div>';
