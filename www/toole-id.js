@@ -1,7 +1,7 @@
 /* TÕÕLé ID v1.1 — utilise les fonctions globales de l'app : api(chemin, options) et me().
    Prérequis : www/lib/qrcode.js (expose `qrcode`). */
 (function () {
-  var BASE = 'https://toole.app/id/';
+  var BASE = 'https://ilboudoregis1-maker.github.io/toole-officiel/id.html?t=';
   function J(o) { return JSON.stringify(o); }
   function ok() { return typeof api === 'function' && typeof me === 'function'; }
   function el(h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; }
