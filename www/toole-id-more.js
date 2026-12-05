@@ -1,7 +1,6 @@
-/* TÕÕLé ID v2 — écran complet, confidentialité, carte physique, historique, Centre d'impression.
+/* TÕÕLé ID v3 — écran complet, confidentialité, carte à imprimer soi-même (PDF).
    Charger après toole-id.js. Remplace TooleID.open. */
 (function(){
-  var ST=['Demande envoyée','En attente de validation','En préparation','Prête à récupérer','Carte remise','Demande annulée'];
   var SITE='https://ilboudoregis1-maker.github.io/toole-officiel/';
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function J(o){return JSON.stringify(o)}
@@ -12,8 +11,6 @@
     document.body.appendChild(ov);ov.querySelector('.x').onclick=function(){ov.remove()};return ov}
   var BT='display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:14px;background:#1565FF;color:#fff;font-weight:700;font-size:15px';
   var BS=BT.replace('background:#1565FF;color:#fff','background:#fff;color:#1565FF;border:2px solid #1565FF');
-
-  async function isStaff(){try{var r=await api('/rest/v1/toole_id_staff?select=user_id&user_id=eq.'+me());return !!(r&&r.length)}catch(e){return false}}
 
   // ---------- Carte physique (canvas 300 dpi : 1011 x 638 px = 85,6 x 54 mm)
   function img(src){return new Promise(function(ok,ko){var i=new Image();i.onload=function(){ok(i)};i.onerror=ko;i.src=src})}
@@ -79,53 +76,23 @@
   async function card(id){
     var tp=(await api('/rest/v1/toole_card_templates?select=*&active=eq.true&order=id'))||[],cur=tp[0]||{id:1,accent:'#1565FF'};
     var d=await myCardData(id);
-    var h='<div class="pv"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">'+tp.map(function(t){return '<button data-t="'+t.id+'" style="flex:1;padding:10px;border-radius:12px;border:2px solid '+esc(t.accent)+';background:#fff;font-weight:700;color:'+esc(t.accent)+'">'+esc(t.name)+'</button>'}).join('')+'</div>'+
-      '<button class="d1" style="'+BS+'">Télécharger ma carte (PDF)</button><button class="od" style="'+BT+'">Demander l\'impression au secrétariat</button>';
+    var h='<p style="color:#5b6b85;font-size:14px;margin-top:0">Télécharge ta carte en PDF puis imprime-la chez toi ou dans n\'importe quel secrétariat. Le PDF contient 10 cartes à découper.</p><div class="pv"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+tp.map(function(t){return '<button data-t="'+t.id+'" style="flex:1;padding:10px;border-radius:12px;border:2px solid '+esc(t.accent)+';background:#fff;font-weight:700;color:'+esc(t.accent)+'">'+esc(t.name)+'</button>'}).join('')+'</div>'+
+      '<button class="d1" style="'+BT+'">Télécharger ma carte (PDF)</button>';
     var ov=screen('Ma carte TÕÕLé ID',h),pv=ov.querySelector('.pv');
     async function show(){pv.innerHTML='';var c=await drawCard(d,cur.accent);c.style.cssText='width:100%;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.2)';pv.appendChild(c)}
     ov.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){cur=tp.filter(function(t){return t.id==b.dataset.t})[0];show()}});
-    ov.querySelector('.d1').onclick=async function(){dlBlob(pdfCards([await drawCard(d,cur.accent)]),'ma-carte-toole-id.pdf')};
-    ov.querySelector('.od').onclick=async function(){try{await TooleID.orderCard(cur.id);alert('Demande envoyée au secrétariat')}catch(e){alert('Erreur : '+(e.message||e))}};
+    ov.querySelector('.d1').onclick=async function(){var c=await drawCard(d,cur.accent),L=[];for(var i=0;i<10;i++)L.push(c);dlBlob(pdfCards(L),'ma-carte-toole-id.pdf')};
     show()}
-
-  async function history(){
-    var o=(await TooleID.myOrders())||[];
-    var h=o.length?o.map(function(r){var can=r.status==='Demande envoyée'||r.status==='En attente de validation';
-      return '<div style="padding:12px;border:1px solid #cfe0ff;border-radius:12px;margin:8px 0"><b>'+esc(r.status)+'</b><div style="color:#5b6b85;font-size:13px">'+new Date(r.created_at).toLocaleString()+'</div>'+(can?'<button data-c="'+r.id+'" style="margin-top:8px;padding:8px 14px;border-radius:10px;border:1px solid #c00;background:#fff;color:#c00">Annuler</button>':'')+'</div>'}).join(''):'<p>Aucune commande.</p>';
-    var ov=screen('Historique de mes commandes',h);
-    ov.querySelectorAll('[data-c]').forEach(function(b){b.onclick=async function(){try{await api('/rest/v1/toole_card_orders?id=eq.'+b.dataset.c,{method:'PATCH',headers:{Prefer:'return=minimal'},body:J({status:'Demande annulée'})});ov.remove();history()}catch(e){alert('Erreur : '+(e.message||e))}}})}
-
-  async function center(){
-    var o=(await TooleID.staffOrders())||[];
-    var ov=screen('Centre d\'impression TÕÕLé','<div class="ls"></div><button class="gp" style="'+BT+'">Générer le PDF (cartes cochées)</button>'),ls=ov.querySelector('.ls');
-    if(!o.length)ls.innerHTML='<p>Aucune demande.</p>';
-    var todo={'Demande envoyée':1,'En attente de validation':1,'En préparation':1};
-    o.forEach(function(r){var t=r.toole_id||{};var w=document.createElement('div');w.style.cssText='padding:12px;border:1px solid #cfe0ff;border-radius:12px;margin:8px 0';
-      w.innerHTML='<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" class="ck" '+(todo[r.status]?'checked':'')+' style="width:22px;height:22px"><b>'+esc(t.id_number||'?')+'</b><span style="color:#5b6b85;font-size:13px">'+new Date(r.created_at).toLocaleDateString()+'</span></label><select style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:10px">'+ST.map(function(s){return '<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select>';
-      w.querySelector('select').onchange=async function(){try{await TooleID.staffSetStatus(r.id,this.value);r.status=this.value}catch(e){alert('Erreur : '+(e.message||e))}};
-      r._ck=w.querySelector('.ck');ls.appendChild(w)});
-    ov.querySelector('.gp').onclick=async function(){
-      var sel=o.filter(function(r){return r._ck&&r._ck.checked&&r.toole_id});
-      if(!sel.length)return alert('Coche au moins une carte');
-      try{var cv=[];
-        for(var r of sel){var t=r.toole_id,pub=await TooleID.fetchPublic(t.public_token);if(!pub)continue;pub.token=t.public_token;
-          var tp=((await api('/rest/v1/toole_card_templates?select=accent&id=eq.'+(r.template_id||1)))||[])[0]||{};cv.push(await drawCard(pub,tp.accent))}
-        if(!cv.length)return alert('Aucun compte valide');
-        dlBlob(pdfCards(cv),'cartes-toole-id.pdf');
-        if(confirm('PDF créé ('+cv.length+' cartes). Passer ces demandes en "En préparation" ?')){
-          for(var r2 of sel){if(r2.status==='Demande envoyée'||r2.status==='En attente de validation'){await TooleID.staffSetStatus(r2.id,'En préparation')}}alert('Statuts mis à jour')}
-      }catch(e){alert('Erreur : '+(e.message||e))}}}
 
   async function hub(){
     var id=await TooleID.myId();if(!id)return alert('TÕÕLé ID indisponible pour ce compte');
-    var staff=await isStaff();
     var h='<div style="text-align:center"><div style="max-width:250px;margin:6px auto">'+TooleID.qrSvg(id.public_token)+'</div><b>'+esc(id.id_number)+'</b>'+(id.status==='suspendu'?'<p style="color:#c00">QR suspendu</p>':'')+'</div>'+
       '<button class="b1" style="'+BT+'">Partager mon QR Code</button>'+(window.TooleIDScan?'<button class="b2" style="'+BS+'">Scanner un TÕÕLé ID</button>':'')+
-      '<button class="b3" style="'+BS+'">Ma carte physique</button><button class="b4" style="'+BS+'">Paramètres de confidentialité</button><button class="b5" style="'+BS+'">Historique de mes commandes</button>'+
-      (staff?'<button class="b6" style="'+BT+'">Centre d\'impression (secrétariat)</button>':'')+'<button class="b7" style="'+BS+';border-color:#c00;color:#c00">Remplacer mon QR Code</button>';
+      '<button class="b3" style="'+BS+'">Ma carte (PDF à imprimer)</button><button class="b4" style="'+BS+'">Paramètres de confidentialité</button>'+
+      '<button class="b7" style="'+BS+';border-color:#c00;color:#c00">Remplacer mon QR Code</button>';
     var ov=screen('TÕÕLé ID',h);function on(c,f){var e=ov.querySelector(c);if(e)e.onclick=f}
     on('.b1',function(){var u=SITE+'id.html?t='+id.public_token;navigator.share?navigator.share({title:'TÕÕLé ID',url:u}):prompt('Lien',u)});
-    on('.b2',function(){window.TooleIDScan()});on('.b3',function(){card(id)});on('.b4',privacy);on('.b5',history);on('.b6',center);
+    on('.b2',function(){window.TooleIDScan()});on('.b3',function(){card(id)});on('.b4',privacy);
     on('.b7',async function(){if(!confirm("L'ancien QR ne fonctionnera plus. Continuer ?"))return;try{await TooleID.rotateQR();ov.remove();hub()}catch(e){alert('Erreur : '+(e.message||e))}})}
 
   function wait(){if(window.TooleID){window.TooleID.open=function(){hub().catch(function(e){alert('Erreur : '+(e.message||e))})}}else setTimeout(wait,300)}
