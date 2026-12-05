@@ -1,4 +1,4 @@
-/* TÕÕLé ID v4.1 — écran moderne, confidentialité, carte à imprimer soi-même (PDF).
+/* TÕÕLé ID v4 — écran moderne, confidentialité, carte à imprimer soi-même (PDF).
    Charger après toole-id.js. Remplace TooleID.open. N'utilise ni alert() ni confirm() (illisibles dans l'app). */
 (function(){
   var SITE='https://ilboudoregis1-maker.github.io/toole-officiel/';
@@ -67,18 +67,73 @@
 
   // ---------- Carte physique (canvas 300 dpi : 1011 x 638 px = 85,6 x 54 mm)
   function img(src){return new Promise(function(ok,ko){var i=new Image();i.onload=function(){ok(i)};i.onerror=ko;i.src=src})}
+  function shade(h,f){var n=parseInt(String(h).replace('#',''),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255,t=f<0?0:255,p=Math.abs(f);
+    function m(c){return Math.round((t-c)*p+c)}return 'rgb('+m(r)+','+m(g)+','+m(b)+')'}
   async function drawCard(d,accent){
     var W=1011,H=638,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+    var acc=accent||'#1565FF',deep=shade(acc,-0.5);
     function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
     function wrap(t,px,py,mw,lh){var w=String(t||'').split(' '),l='';w.forEach(function(k){var n=l?l+' '+k:k;if(x.measureText(n).width>mw&&l){x.fillText(l,px,py);py+=lh;l=k}else l=n});if(l)x.fillText(l,px,py);return py+lh}
-    var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,accent||'#1565FF');g.addColorStop(1,'#0b2a8a');x.fillStyle=g;x.fillRect(0,0,W,H);
-    x.fillStyle='#fff';x.font='bold 70px sans-serif';x.fillText('TÕÕLé',60,115);
-    x.font='28px sans-serif';x.globalAlpha=.85;x.fillText('Mon identité, un scan suffit',60,160);x.globalAlpha=1;
-    x.font='bold 52px sans-serif';var y=wrap(d.name||d.pseudo||'',60,300,520,60);
-    x.font='34px sans-serif';if(d.pseudo)x.fillText('@'+d.pseudo,60,y+4);
-    x.font='28px monospace';x.fillText(d.id_number||'',60,H-60);
+    function logo(cx,cy,s,col,al,dot,outline){
+      x.save();x.globalAlpha=al;
+      x.save();x.translate(cx,cy);x.rotate(-0.5);x.beginPath();x.ellipse(0,0,s*.62,s*.26,0,0,Math.PI*2);x.strokeStyle=col;x.lineWidth=s*.07;x.stroke();x.restore();
+      var bw=s*.78,bh=s*.58,bx=cx-bw/2,by=cy-bh/2-s*.04;rr(bx,by,bw,bh,s*.2);
+      if(outline){x.strokeStyle='#fff';x.lineWidth=s*.07;x.stroke()}
+      x.fillStyle=col;x.fill();
+      x.beginPath();x.moveTo(bx+bw*.24,by+bh-3);x.lineTo(bx+bw*.1,by+bh+s*.2);x.lineTo(bx+bw*.46,by+bh-3);x.closePath();
+      if(outline){x.strokeStyle='#fff';x.lineWidth=s*.05;x.stroke()}x.fill();
+      x.fillStyle=dot;for(var i=-1;i<=1;i++){x.beginPath();x.arc(cx+i*s*.19,by+bh/2,s*.065,0,Math.PI*2);x.fill()}
+      x.restore()}
+    function grad(x0,y0,x1,y1,c0,c1){var g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,c0);g.addColorStop(1,c1);return g}
+    // fond clair
+    x.fillStyle=grad(0,0,W,H,'#ffffff','#e3ecff');x.fillRect(0,0,W,H);
+    // grand logo en filigrane
+    logo(W*.74,H*.52,430,acc,.13,'#fff',false);
+    // vague haut-droite
+    x.beginPath();x.moveTo(W*.55,0);x.bezierCurveTo(W*.60,H*.12,W*.66,H*.22,W*.78,H*.24);x.bezierCurveTo(W*.88,H*.255,W*.95,H*.24,W,H*.215);x.lineTo(W,0);x.closePath();
+    x.fillStyle=grad(W*.55,0,W,H*.2,deep,acc);x.fill();
+    x.beginPath();x.moveTo(W*.545,0);x.bezierCurveTo(W*.595,H*.125,W*.655,H*.225,W*.78,H*.25);x.bezierCurveTo(W*.88,H*.265,W*.95,H*.25,W,H*.225);
+    x.strokeStyle=shade(acc,.45);x.lineWidth=6;x.stroke();
+    // vague bas-gauche
+    x.beginPath();x.moveTo(0,H*.88);x.bezierCurveTo(W*.05,H*.95,W*.16,H*.985,W*.30,H);x.lineTo(0,H);x.closePath();x.fillStyle=grad(0,H*.88,W*.30,H,acc,deep);x.fill();
+    // vague bas-droite (bande claire puis zone sombre)
+    x.beginPath();x.moveTo(W*.40,H);x.bezierCurveTo(W*.56,H*.90,W*.80,H*.70,W,H*.52);x.lineTo(W,H);x.closePath();x.fillStyle=grad(W*.4,H,W,H*.5,acc,shade(acc,.25));x.fill();
+    x.beginPath();x.moveTo(W*.48,H);x.bezierCurveTo(W*.63,H*.93,W*.82,H*.79,W,H*.64);x.lineTo(W,H);x.closePath();x.fillStyle=grad(W*.5,H,W,H*.6,deep,shade(acc,-0.2));x.fill();
+    // tour et arbre (silhouettes)
+    x.fillStyle='rgba(6,20,80,.55)';x.beginPath();x.moveTo(W*.885,H*.86);x.lineTo(W*.898,H*.68);x.lineTo(W*.908,H*.68);x.lineTo(W*.922,H*.86);x.closePath();x.fill();
+    x.fillRect(W*.891,H*.655,W*.024,H*.03);
+    x.beginPath();x.arc(W*.80,H*.82,32,0,Math.PI*2);x.arc(W*.83,H*.81,26,0,Math.PI*2);x.fill();x.fillRect(W*.808,H*.82,10,H*.06);
+    // drapeau
+    var fw=112,fh=72,fx=W-fw-36,fy=H-fh-34;rr(fx,fy,fw,fh,10);x.save();x.clip();
+    x.fillStyle='#e8312a';x.fillRect(fx,fy,fw,fh/2);x.fillStyle='#1f9b4d';x.fillRect(fx,fy+fh/2,fw,fh/2);
+    x.fillStyle='#ffd21f';x.beginPath();for(var i=0;i<10;i++){var ang=-Math.PI/2+i*Math.PI/5,rad=i%2?9:22;(i?x.lineTo:x.moveTo).call(x,fx+fw/2+Math.cos(ang)*rad,fy+fh/2+Math.sin(ang)*rad)}x.closePath();x.fill();x.restore();
+    // en-tête gauche : logo + nom + slogan
+    logo(W*.105,H*.155,118,acc,1,'#fff',true);
+    x.strokeStyle=deep;x.globalAlpha=.7;x.lineWidth=2;x.beginPath();x.moveTo(W*.195,H*.075);x.lineTo(W*.195,H*.235);x.stroke();x.globalAlpha=1;
+    x.fillStyle=deep;x.font='bold 74px sans-serif';x.fillText('TÕÕLé',W*.215,H*.195);
+    x.font='italic bold 19px sans-serif';x.fillText('La messagerie pensée pour le Burkina Faso',W*.215,H*.24);
+    // en-tête droit : bouclier + TÕÕLé ID (aligné à droite)
+    x.font='bold 40px sans-serif';var tw=x.measureText('TÕÕLé ID').width,tx=W-34-tw,sx=tx-34,sy=H*.105,ss=30;
+    x.beginPath();x.moveTo(sx,sy-ss);x.bezierCurveTo(sx+ss*.3,sy-ss*.85,sx+ss*.7,sy-ss*.8,sx+ss*.8,sy-ss*.75);x.lineTo(sx+ss*.8,sy+ss*.05);
+    x.bezierCurveTo(sx+ss*.8,sy+ss*.6,sx+ss*.35,sy+ss*.9,sx,sy+ss);x.bezierCurveTo(sx-ss*.35,sy+ss*.9,sx-ss*.8,sy+ss*.6,sx-ss*.8,sy+ss*.05);x.lineTo(sx-ss*.8,sy-ss*.75);
+    x.bezierCurveTo(sx-ss*.7,sy-ss*.8,sx-ss*.3,sy-ss*.85,sx,sy-ss);x.closePath();x.fillStyle='#fff';x.fill();
+    x.strokeStyle=deep;x.lineWidth=ss*.17;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(sx-ss*.38,sy+ss*.02);x.lineTo(sx-ss*.1,sy+ss*.32);x.lineTo(sx+ss*.42,sy-ss*.3);x.stroke();
+    x.fillStyle='#fff';x.fillText('TÕÕLé ID',tx,H*.125);
+    // QR avec coins
+    var qx=70,qy=184,qs=270;
+    x.save();x.shadowColor='rgba(10,42,102,.25)';x.shadowBlur=18;x.fillStyle='#fff';rr(qx,qy,qs,qs,26);x.fill();x.restore();
     var q=qrcode(0,'M');q.addData(SITE+'id.html?t='+d.token);q.make();var qi=await img(q.createDataURL(10,0));
-    x.fillStyle='#fff';rr(W-340,(H-290)/2,290,290,26);x.fill();x.drawImage(qi,W-340+20,(H-290)/2+20,250,250);
+    x.drawImage(qi,qx+18,qy+18,qs-36,qs-36);
+    x.strokeStyle=acc;x.lineWidth=9;x.lineCap='round';var L=54,o=-8;
+    [[qx+o,qy+o,1,1],[qx+qs-o,qy+o,-1,1],[qx+o,qy+qs-o,1,-1],[qx+qs-o,qy+qs-o,-1,-1]].forEach(function(k){x.beginPath();x.moveTo(k[0],k[1]+k[3]*L);x.lineTo(k[0],k[1]);x.lineTo(k[0]+k[2]*L,k[1]);x.stroke()});
+    // slogan sous le QR
+    x.fillStyle=deep;x.font='italic bold 34px sans-serif';x.fillText('Mon identité, un scan suffit.',70,H*.80);
+    x.strokeStyle=deep;x.lineWidth=4;x.beginPath();x.moveTo(90,H*.83);x.quadraticCurveTo(190,H*.815,300,H*.823);x.stroke();
+    // identité du porteur
+    x.fillStyle=deep;x.font='bold 46px sans-serif';var y=wrap(d.name||d.pseudo||'',420,250,520,54);
+    x.fillStyle=acc;x.font='bold 32px sans-serif';if(d.pseudo&&d.name)x.fillText('@'+d.pseudo,420,y+2);
+    x.fillStyle='#5b6b85';x.font='20px sans-serif';x.fillText('Identifiant',420,y+62);
+    x.fillStyle=deep;x.font='bold 28px monospace';x.fillText(d.id_number||'',420,y+98);
     return c}
   // PDF : plusieurs cartes par page A4 (2 x 5), recto seulement, traits de découpe
   function jpg(c){var b=atob(c.toDataURL('image/jpeg',0.95).split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
