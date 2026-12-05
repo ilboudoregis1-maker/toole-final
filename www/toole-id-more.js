@@ -5,6 +5,24 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function J(o){return JSON.stringify(o)}
   function real(n){return n&&!/^(joueur|player|utilisateur)$/i.test(String(n).trim())?n:null}
+  var IC={
+   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
+   scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/>',
+   card:'<rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M14 10h5M14 14h4"/>',
+   edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+   refresh:'<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>',
+   chev:'<polyline points="9 18 15 12 9 6"/>',
+   eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+   shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>',
+   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+   job:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+   doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+   phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+   mail:'<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/>',
+   globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+   pin:'<path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+   camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>'};
+  function ico(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[n]+'</svg>'}
   function cap(){return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()}
   function plug(n){var C=window.Capacitor;if(!C)return null;if(C.Plugins&&C.Plugins[n])return C.Plugins[n];try{return C.registerPlugin?C.registerPlugin(n):null}catch(e){return null}}
 
@@ -15,14 +33,24 @@
    '.tid-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}'+
    '.tid-scr .tid-back{width:44px;height:44px;flex:none;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(10,42,102,.12);display:flex;align-items:center;justify-content:center;cursor:pointer}'+
    '.tid-h{margin:0;font-size:21px;font-weight:800;color:#0a2a66}'+
-   '.tid-card{border-radius:26px;padding:20px;background:linear-gradient(135deg,#1565FF,#0b2a8a);color:#fff;box-shadow:0 14px 30px rgba(21,101,255,.35);text-align:center}'+
-   '.tid-qr{width:min(240px,70vw);margin:14px auto;padding:12px;background:#fff;border-radius:20px}.tid-qr svg{width:100%;height:auto;display:block}'+
+   '.tid-card{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px;background:linear-gradient(145deg,#2a7bff,#1250d8 45%,#0a2a8a);color:#fff;box-shadow:0 18px 38px rgba(21,101,255,.4);text-align:center}'+
+   '.tid-card:before{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12)}'+
+   '.tid-card:after{content:"";position:absolute;left:-60px;bottom:-80px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}'+
+   '.tid-card>*{position:relative;z-index:1}'+
+   '.tid-chip svg{width:14px;height:14px;vertical-align:-2px;margin-right:5px}'+
+   '.tid-ic{width:54px;height:54px;border-radius:18px;background:linear-gradient(135deg,#2a7bff,#0b2a8a);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 9px;box-shadow:0 8px 16px rgba(21,101,255,.35)}.tid-ic svg{width:26px;height:26px}'+
+   '.tid-rl{display:flex;align-items:center;gap:12px}.tid-ri{width:40px;height:40px;border-radius:13px;background:#eaf1ff;color:#1565FF;display:flex;align-items:center;justify-content:center;flex:none}.tid-ri svg{width:21px;height:21px}'+
+   '.tid-row.d .tid-ri{background:#ffe9e7;color:#c4281c}.tid-cv{color:#9fb0cf;display:flex}.tid-cv svg{width:20px;height:20px}'+
+   '@keyframes tidUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}'+
+   '.tid-scr .bd>*{animation:tidUp .45s both}.tid-scr .bd>*:nth-child(2){animation-delay:.07s}.tid-scr .bd>*:nth-child(3){animation-delay:.14s}.tid-scr .bd>*:nth-child(4){animation-delay:.21s}.tid-scr .bd>*:nth-child(5){animation-delay:.28s}'+
+   '.tid-tile:active,.tid-row:active{transform:scale(.97)}'+
+   '.tid-qr{width:min(240px,70vw);margin:14px auto;padding:12px;background:#fff;border-radius:22px;box-shadow:0 0 0 6px rgba(255,255,255,.2),0 14px 30px rgba(0,0,0,.28)}.tid-qr svg{width:100%;height:auto;display:block}'+
    '.tid-chip{display:inline-block;padding:4px 12px;border-radius:20px;background:rgba(255,255,255,.2);font-size:12px;font-weight:700;letter-spacing:.5px}'+
    '.tid-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}'+
    '.tid-tile{background:#fff;border-radius:18px;padding:14px 4px;text-align:center;font-size:13px;font-weight:700;box-shadow:0 2px 10px rgba(10,42,102,.08);cursor:pointer}'+
-   '.tid-tile b{display:block;font-size:24px;margin-bottom:4px}'+
+   ''+
    '.tid-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:16px;padding:16px;margin:10px 0;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(10,42,102,.06)}'+
-   '.tid-row.d{color:#c4281c}.tid-row i{font-style:normal;opacity:.4;font-size:20px}'+
+   '.tid-row.d{color:#c4281c}'+
    '.tid-grp{background:#fff;border-radius:18px;padding:4px 16px;margin:10px 0 18px;box-shadow:0 2px 10px rgba(10,42,102,.06)}'+
    '.tid-sr{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid #eef3ff;font-size:15px;font-weight:600}.tid-sr:last-child{border:0}'+
    '.tid-sw{position:relative;width:48px;height:28px;flex:none}.tid-sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}'+
@@ -136,26 +164,17 @@
     // slogan sous le QR
     x.fillStyle=deep;x.font='italic bold 34px sans-serif';x.fillText('Mon identité, un scan suffit.',70,H*.80);
     x.strokeStyle=deep;x.lineWidth=4;x.beginPath();x.moveTo(90,H*.83);x.quadraticCurveTo(190,H*.815,300,H*.823);x.stroke();
-    // informations du porteur (uniquement des données saisies par la personne)
+    // identité du porteur : la carte ne montre que le nom, le pseudo et le numéro (le détail est sur la fiche)
     var X=420,MW=W-X-70;
     function fit(t,mw){t=String(t||'');if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'}
     function lines(t,mw,max){var w=String(t).split(/\s+/),o=[],l='';w.forEach(function(k){var n=l?l+' '+k:k;if(x.measureText(n).width>mw&&l){o.push(l);l=k}else l=n});if(l)o.push(l);if(o.length>max){o=o.slice(0,max);o[max-1]=fit(o[max-1]+'…',mw)}return o}
-    var nm=d.name||d.pseudo||'',two=false,y=226;
-    x.font='bold 40px sans-serif';var nl=lines(nm,MW,2);two=nl.length>1;if(two)x.font='bold 34px sans-serif';
-    x.fillStyle=deep;nl.forEach(function(t,i){x.fillText(t,X,y+i*(two?38:0))});y+=(two?38:0);
-    var jb=[d.job,d.company].filter(Boolean).join(' · ');
-    if(jb){y+=32;x.fillStyle=acc;x.font='bold 23px sans-serif';x.fillText(fit(jb,MW),X,y)}
-    y+=28;x.fillStyle='#5b6b85';x.font='18px monospace';x.fillText(fit((d.name&&d.pseudo?'@'+d.pseudo+'  ·  ':'')+(d.id_number||''),MW),X,y);
-    y+=16;x.strokeStyle=acc;x.globalAlpha=.35;x.lineWidth=2;x.beginPath();x.moveTo(X,y);x.lineTo(X+MW,y);x.stroke();x.globalAlpha=1;
-    var rows=[];
-    (d.phones||[]).forEach(function(p,i){if(p&&p.v)rows.push({l:p.l||'Tél',v:p.v,pr:[1,2,5,8,9][i]||9,o:i})});
-    (d.emails||[]).forEach(function(p,i){if(p&&p.v)rows.push({l:'E-mail',v:p.v,pr:i?7:3,o:100+i})});
-    (d.links||[]).forEach(function(p,i){if(p&&p.v)rows.push({l:p.l||'Lien',v:p.v,pr:i?10:6,o:200+i})});
-    if(d.address)rows.push({l:'Adresse',v:d.address,pr:4,o:300});
-    var top=y+34,cap=Math.max(0,Math.floor((470-top)/30)+1);
-    rows.sort(function(a,b){return a.pr-b.pr});rows=rows.slice(0,cap).sort(function(a,b){return a.o-b.o});
-    rows.forEach(function(r,i){var ry=top+i*30;x.fillStyle='#5b6b85';x.font='bold 14px sans-serif';x.fillText(fit(String(r.l).toUpperCase(),84),X,ry);
-      x.fillStyle=deep;x.font='600 22px sans-serif';x.fillText(fit(r.v,MW-100),X+100,ry)});
+    var nm=d.name||d.pseudo||'';x.font='bold 48px sans-serif';var nl=lines(nm,MW,2);if(nl.length>1)x.font='bold 40px sans-serif';
+    var lh=nl.length>1?44:0,y=nl.length>1?248:272;
+    x.fillStyle=deep;nl.forEach(function(t,i){x.fillText(t,X,y+i*lh)});y+=lh;
+    if(d.name&&d.pseudo){y+=46;x.fillStyle=acc;x.font='bold 30px sans-serif';x.fillText(fit('@'+d.pseudo,MW),X,y)}
+    y+=40;x.fillStyle='#5b6b85';x.font='bold 21px monospace';x.fillText(fit(d.id_number||'',MW),X,y);
+    y+=22;x.strokeStyle=acc;x.globalAlpha=.35;x.lineWidth=2;x.beginPath();x.moveTo(X,y);x.lineTo(X+MW,y);x.stroke();x.globalAlpha=1;
+    x.fillStyle='#5b6b85';x.font='italic 21px sans-serif';lines('Scannez le QR code pour voir mes informations',MW,2).forEach(function(t,i){x.fillText(t,X,y+36+i*28)});
     return c}
   // PDF : plusieurs cartes par page A4 (2 x 5), recto seulement, traits de découpe
   function jpg(c){var b=atob(c.toDataURL('image/jpeg',0.95).split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -186,11 +205,7 @@
   async function myVis(){return ((await api('/rest/v1/toole_id_visibility?select=*&user_id=eq.'+me()))||[])[0]||{}}
   async function myCardData(id){
     var p=((await api('/rest/v1/profiles?select=pseudo,name&id=eq.'+me()))||[])[0]||{},v=await myVis();
-    return {id_number:id.id_number,token:id.public_token,pseudo:p.pseudo,
-      name:v.show_name===false?null:(v.full_name||real(p.name)),
-      job:v.show_job?v.job:null,company:v.show_job?v.company:null,
-      phones:v.show_phone?arr(v.phones,v.phone):[],emails:v.show_email?arr(v.emails,v.public_email).map(function(e){return{l:e.l||'E-mail',v:e.v}}):[],
-      links:v.show_links?arr(v.link_list):[],address:v.show_address?v.address:null}}
+    return {id_number:id.id_number,token:id.public_token,pseudo:p.pseudo,name:v.show_name===false?null:(v.full_name||real(p.name))}}
 
   // ---------- Écrans
   // ---------- Mes informations (données réelles, plusieurs numéros / e-mails / liens)
@@ -199,17 +214,17 @@
     var v=await myVis(),p=((await api('/rest/v1/profiles?select=name&id=eq.'+me()))||[])[0]||{};
     var S={ph:arr(v.phones,v.phone).map(function(z){return{l:z.l,v:z.v}}),em:arr(v.emails,v.public_email).map(function(z){return{l:z.l&&z.l!=='Mobile'?z.l:'Perso',v:z.v}}),li:arr(v.link_list).map(function(z){return{l:z.l,v:z.v}})};
     var LIM={ph:5,em:3,li:6},OPT={ph:PL,em:EL,li:LL},DEF={ph:'Mobile',em:'Perso',li:'Site web'},PH={ph:'+226 70 00 00 00',em:'nom@exemple.com',li:'Adresse ou nom d\'utilisateur'};
-    function sw(k,t,sub){return '<div class="tid-sh"><div><b>'+t+'</b><small>'+sub+'</small></div><label class="tid-sw"><input type="checkbox" data-k="'+k+'" '+(v[k]?'checked':'')+'><span></span></label></div>'}
-    var h='<p class="tid-hint">Écris uniquement des informations réelles : elles apparaîtront sur ta carte et sur ta fiche. L\'interrupteur de chaque bloc décide s\'il est visible quand on scanne ton QR.</p>'+
-      '<div class="tid-sec">'+sw('show_name','Nom complet','Visible au scan')+'<input data-f="full_name" class="tid-in" style="margin-top:10px" maxlength="60" placeholder="Prénom et nom" value="'+esc(v.full_name||(p.name&&!/^(joueur|player|utilisateur)$/i.test(p.name.trim())?p.name:''))+'"></div>'+
-      '<div class="tid-sec">'+sw('show_job','Profession et entreprise','Visible au scan')+'<input data-f="job" class="tid-in" style="margin-top:10px" maxlength="60" placeholder="Profession ou activité" value="'+esc(v.job)+'"><input data-f="company" class="tid-in" style="margin-top:8px" maxlength="60" placeholder="Entreprise ou organisation" value="'+esc(v.company)+'"></div>'+
-      '<div class="tid-sec">'+sw('show_bio','Description','Visible au scan (160 caractères max.)')+'<textarea data-f="bio" class="tid-in tid-ta" style="margin-top:10px" maxlength="160" placeholder="Quelques mots sur toi">'+esc(v.bio)+'</textarea></div>'+
-      '<div class="tid-sec">'+sw('show_phone','Téléphones','Visible au scan · jusqu\'à 5 numéros')+'<div class="L" data-l="ph"></div><div class="tid-add" data-a="ph">+ Ajouter un numéro</div></div>'+
-      '<div class="tid-sec">'+sw('show_email','E-mails','Visible au scan · jusqu\'à 3 adresses')+'<div class="L" data-l="em"></div><div class="tid-add" data-a="em">+ Ajouter une adresse e-mail</div></div>'+
-      '<div class="tid-sec">'+sw('show_links','Liens et réseaux sociaux','Visible au scan · jusqu\'à 6 liens')+'<div class="L" data-l="li"></div><div class="tid-add" data-a="li">+ Ajouter un lien</div></div>'+
-      '<div class="tid-sec">'+sw('show_address','Adresse ou ville','Visible au scan')+'<input data-f="address" class="tid-in" style="margin-top:10px" maxlength="90" placeholder="Quartier, ville, pays" value="'+esc(v.address)+'"></div>'+
-      '<div class="tid-sec">'+sw('show_photo','Photo de profil','Visible au scan')+'</div>'+
-      '<p class="tid-hint">Sur une carte imprimée, les informations ne peuvent plus être cachées. N\'affiche que ce que tu acceptes de montrer.</p>';
+    function sw(k,t,sub,ic){return '<div class="tid-sh"><div class="tid-rl"><span class="tid-ri">'+ico(ic)+'</span><div><b>'+t+'</b><small>'+sub+'</small></div></div><label class="tid-sw"><input type="checkbox" data-k="'+k+'" '+(v[k]?'checked':'')+'><span></span></label></div>'}
+    var h='<p class="tid-hint">Écris uniquement des informations réelles. Elles s\'affichent sur ta fiche quand on scanne ton QR, pas sur la carte. L\'interrupteur de chaque bloc décide s\'il est visible.</p>'+
+      '<div class="tid-sec">'+sw('show_name','Nom complet','Visible au scan','user')+'<input data-f="full_name" class="tid-in" style="margin-top:10px" maxlength="60" placeholder="Prénom et nom" value="'+esc(v.full_name||(p.name&&!/^(joueur|player|utilisateur)$/i.test(p.name.trim())?p.name:''))+'"></div>'+
+      '<div class="tid-sec">'+sw('show_job','Profession et entreprise','Visible au scan','job')+'<input data-f="job" class="tid-in" style="margin-top:10px" maxlength="60" placeholder="Profession ou activité" value="'+esc(v.job)+'"><input data-f="company" class="tid-in" style="margin-top:8px" maxlength="60" placeholder="Entreprise ou organisation" value="'+esc(v.company)+'"></div>'+
+      '<div class="tid-sec">'+sw('show_bio','Description','Visible au scan (160 caractères max.)','doc')+'<textarea data-f="bio" class="tid-in tid-ta" style="margin-top:10px" maxlength="160" placeholder="Quelques mots sur toi">'+esc(v.bio)+'</textarea></div>'+
+      '<div class="tid-sec">'+sw('show_phone','Téléphones','Visible au scan · jusqu\'à 5 numéros','phone')+'<div class="L" data-l="ph"></div><div class="tid-add" data-a="ph">+ Ajouter un numéro</div></div>'+
+      '<div class="tid-sec">'+sw('show_email','E-mails','Visible au scan · jusqu\'à 3 adresses','mail')+'<div class="L" data-l="em"></div><div class="tid-add" data-a="em">+ Ajouter une adresse e-mail</div></div>'+
+      '<div class="tid-sec">'+sw('show_links','Liens et réseaux sociaux','Visible au scan · jusqu\'à 6 liens','globe')+'<div class="L" data-l="li"></div><div class="tid-add" data-a="li">+ Ajouter un lien</div></div>'+
+      '<div class="tid-sec">'+sw('show_address','Adresse ou ville','Visible au scan','pin')+'<input data-f="address" class="tid-in" style="margin-top:10px" maxlength="90" placeholder="Quartier, ville, pays" value="'+esc(v.address)+'"></div>'+
+      '<div class="tid-sec">'+sw('show_photo','Photo de profil','Visible au scan','camera')+'</div>'+
+      '<p class="tid-hint">Tu peux modifier ces informations à tout moment : la fiche se met à jour sans changer ton QR.</p>';
     var ov=screen('Mes informations',h,'<button class="tid-btn tid-sv">Enregistrer</button>');
     function draw(k){var box=ov.querySelector('[data-l="'+k+'"]');box.innerHTML='';
       S[k].forEach(function(it,i){var r=document.createElement('div');r.className='tid-li';
@@ -237,7 +252,7 @@
   async function card(id){
     var tp=(await api('/rest/v1/toole_card_templates?select=*&active=eq.true&order=id'))||[],cur=tp[0]||{id:1,accent:'#1565FF'};
     var d=await myCardData(id);
-    var h='<p class="tid-hint">Télécharge ta carte en PDF, puis imprime-la chez toi ou dans n\'importe quel secrétariat. Le PDF contient 10 cartes à découper.</p><div class="tid-pv"></div><div class="tid-chips">'+
+    var h='<p class="tid-hint">Télécharge ta carte en PDF, puis imprime-la chez toi ou dans n\'importe quel secrétariat. Le PDF contient 10 cartes à découper. Tes informations s\'affichent quand on scanne le QR.</p><div class="tid-pv"></div><div class="tid-chips">'+
       tp.map(function(t){return '<div class="tid-chp" data-t="'+t.id+'" data-a="'+esc(t.accent)+'" style="border-color:'+esc(t.accent)+';color:'+esc(t.accent)+'">'+esc(t.name)+'</div>'}).join('')+'</div>';
     var ov=screen('Ma carte',h,'<button class="tid-btn tid-d1">Télécharger ma carte (PDF)</button>'),pv=ov.querySelector('.tid-pv');
     function mark(){ov.querySelectorAll('[data-t]').forEach(function(b){var on=b.dataset.t==cur.id;b.style.background=on?b.dataset.a:'#fff';b.style.color=on?'#fff':b.dataset.a})}
@@ -253,16 +268,25 @@
     var id=await TooleID.myId();if(!id)return toast('TÕÕLé ID indisponible pour ce compte');
     var p={},vz={};try{p=((await api('/rest/v1/profiles?select=pseudo,name&id=eq.'+me()))||[])[0]||{};vz=await myVis()}catch(e){}p.name=vz.full_name||p.name;
     var link=SITE+'id.html?t='+id.public_token,off=id.status==='suspendu';
-    var h='<div class="tid-card"><span class="tid-chip">'+(off?'SUSPENDU':'TÕÕLé ID · ACTIF')+'</span><div class="tid-qr">'+TooleID.qrSvg(id.public_token)+'</div>'+
-      '<div style="font-size:21px;font-weight:800">'+esc(real(p.name)||p.pseudo||'')+'</div>'+(p.pseudo&&real(p.name)?'<div style="opacity:.85;margin-top:2px">@'+esc(p.pseudo)+'</div>':'')+
+    var h='<div class="tid-card"><span class="tid-chip">'+ico('shield')+(off?'SUSPENDU':'TÕÕLé ID · ACTIF')+'</span><div class="tid-qr">'+TooleID.qrSvg(id.public_token)+'</div>'+
+      '<div style="font-size:22px;font-weight:800">'+esc(real(p.name)||p.pseudo||'')+'</div>'+(p.pseudo&&real(p.name)?'<div style="opacity:.85;margin-top:2px">@'+esc(p.pseudo)+'</div>':'')+
       '<div style="margin-top:10px;font-family:monospace;font-size:13px;opacity:.9">'+esc(id.id_number)+'</div></div>'+
-      '<div class="tid-tiles"><div class="tid-tile tid-a1"><b>📤</b>Partager</div>'+(window.TooleIDScan?'<div class="tid-tile tid-a2"><b>📷</b>Scanner</div>':'<div class="tid-tile" style="opacity:.4"><b>📷</b>Scanner</div>')+'<div class="tid-tile tid-a3"><b>🪪</b>Ma carte</div></div>'+
-      '<div class="tid-row tid-a4"><span>📝 Mes informations</span><i>›</i></div><div class="tid-row d tid-a7"><span>♻️ Remplacer mon QR Code</span><i>›</i></div>';
+      '<div class="tid-tiles"><div class="tid-tile tid-a1"><span class="tid-ic">'+ico('share')+'</span>Partager</div>'+
+      '<div class="tid-tile tid-a2"'+(window.TooleIDScan?'':' style="opacity:.4"')+'><span class="tid-ic">'+ico('scan')+'</span>Scanner</div>'+
+      '<div class="tid-tile tid-a3"><span class="tid-ic">'+ico('card')+'</span>Ma carte</div></div>'+
+      '<div class="tid-row tid-a4"><span class="tid-rl"><span class="tid-ri">'+ico('edit')+'</span>Mes informations</span><span class="tid-cv">'+ico('chev')+'</span></div>'+
+      '<div class="tid-row tid-a5"><span class="tid-rl"><span class="tid-ri">'+ico('eye')+'</span>Voir ma fiche comme les autres</span><span class="tid-cv">'+ico('chev')+'</span></div>'+
+      '<div class="tid-row d tid-a7"><span class="tid-rl"><span class="tid-ri">'+ico('refresh')+'</span>Remplacer mon QR Code</span><span class="tid-cv">'+ico('chev')+'</span></div>';
     var ov=screen('TÕÕLé ID',h);function on(c,f){var e=ov.querySelector(c);if(e)e.onclick=f}
-    on('.tid-a1',function(){shareLink(link)});on('.tid-a2',function(){window.TooleIDScan()});on('.tid-a3',function(){card(id)});on('.tid-a4',privacy);
+    on('.tid-a1',function(){shareLink(link)});on('.tid-a2',function(){window.TooleIDScan()});on('.tid-a3',function(){card(id)});on('.tid-a4',privacy);on('.tid-a5',function(){openFiche(id.public_token)});
     on('.tid-a7',async function(){if(!(await ask("L'ancien QR ne fonctionnera plus. Les cartes déjà imprimées seront à refaire. Continuer ?",'Remplacer')))return;
       try{await TooleID.rotateQR();ov.remove();hub();toast('QR remplacé ✓')}catch(e){toast('Erreur : '+(e.message||e))}})}
 
+  function openFiche(token){
+    var ov=document.createElement('div');ov.className='tid-scr';ov.style.cssText+=';padding:0;overflow:hidden;background:#fff';
+    ov.innerHTML='<button class="tid-back tid-fx" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:3;background:rgba(255,255,255,.95)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a2a66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><iframe src="'+SITE+'id.html?app=1&t='+encodeURIComponent(token)+'" style="border:0;width:100%;height:100%;display:block;background:#fff"></iframe>';
+    document.body.appendChild(ov);ov.querySelector('.tid-fx').onclick=function(){ov.remove()}}
+  window.TooleIDOpenFiche=openFiche;
   function wait(){if(window.TooleID){window.TooleID.open=function(){hub().catch(function(e){toast('Erreur : '+(e.message||e))})}}else setTimeout(wait,300)}
   wait();
 })();
