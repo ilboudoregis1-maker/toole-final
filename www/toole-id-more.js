@@ -17,30 +17,42 @@
 
   // ---------- Carte physique (canvas 300 dpi : 1011 x 638 px = 85,6 x 54 mm)
   function img(src){return new Promise(function(ok,ko){var i=new Image();i.onload=function(){ok(i)};i.onerror=ko;i.src=src})}
-  async function drawCard(side,d,accent){
+  async function drawCard(d,accent){
     var W=1011,H=638,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
     function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
     function wrap(t,px,py,mw,lh){var w=String(t||'').split(' '),l='';w.forEach(function(k){var n=l?l+' '+k:k;if(x.measureText(n).width>mw&&l){x.fillText(l,px,py);py+=lh;l=k}else l=n});if(l)x.fillText(l,px,py);return py+lh}
-    if(side==='front'){
-      var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,accent||'#1565FF');g.addColorStop(1,'#0b2a8a');x.fillStyle=g;x.fillRect(0,0,W,H);
-      x.fillStyle='#fff';x.font='bold 70px sans-serif';x.fillText('TÕÕLé',60,115);
-      x.font='28px sans-serif';x.globalAlpha=.85;x.fillText('Mon identité, un scan suffit',60,160);x.globalAlpha=1;
-      x.font='bold 52px sans-serif';var y=wrap(d.name||d.pseudo||'',60,300,520,60);
-      x.font='34px sans-serif';if(d.pseudo)x.fillText('@'+d.pseudo,60,y+4);
-      x.font='28px monospace';x.fillText(d.id_number||'',60,H-60);
-      var q=qrcode(0,'M');q.addData(SITE+'id.html?t='+d.token);q.make();var qi=await img(q.createDataURL(10,0));
-      x.fillStyle='#fff';rr(W-340,(H-290)/2,290,290,26);x.fill();x.drawImage(qi,W-340+20,(H-290)/2+20,250,250);
-    }else{
-      x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=accent||'#1565FF';x.fillRect(0,0,W,22);
-      x.font='bold 46px sans-serif';x.fillText('TÕÕLé',60,100);x.fillStyle='#0a2a66';
-      x.font='30px sans-serif';var y2=130;if(d.bio)y2=wrap(d.bio,60,y2+30,W-120,40);
-      if(d.job||d.company){x.fillText([d.job,d.company].filter(Boolean).join(' · '),60,y2+20);y2+=48}
-      if(d.phone){x.fillText('Tél : '+d.phone,60,y2+20);y2+=44}
-      if(d.email){x.fillText(d.email,60,y2+20);y2+=44}
-      x.fillStyle=accent||'#1565FF';x.font='bold 32px sans-serif';x.fillText('Scannez pour découvrir mon profil TÕÕLé',60,H-110);
-      x.font='24px sans-serif';x.fillStyle='#5b6b85';x.fillText(SITE.replace('https://',''),60,H-60);
-    }
+    var g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,accent||'#1565FF');g.addColorStop(1,'#0b2a8a');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='#fff';x.font='bold 70px sans-serif';x.fillText('TÕÕLé',60,115);
+    x.font='28px sans-serif';x.globalAlpha=.85;x.fillText('Mon identité, un scan suffit',60,160);x.globalAlpha=1;
+    x.font='bold 52px sans-serif';var y=wrap(d.name||d.pseudo||'',60,300,520,60);
+    x.font='34px sans-serif';if(d.pseudo)x.fillText('@'+d.pseudo,60,y+4);
+    x.font='28px monospace';x.fillText(d.id_number||'',60,H-60);
+    var q=qrcode(0,'M');q.addData(SITE+'id.html?t='+d.token);q.make();var qi=await img(q.createDataURL(10,0));
+    x.fillStyle='#fff';rr(W-340,(H-290)/2,290,290,26);x.fill();x.drawImage(qi,W-340+20,(H-290)/2+20,250,250);
     return c}
+  // PDF : plusieurs cartes par page A4 (2 x 5), recto seulement, traits de découpe
+  function jpg(c){var b=atob(c.toDataURL('image/jpeg',0.95).split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+  function pdfCards(canvases){
+    var E=new TextEncoder(),parts=[],len=0,off={};
+    function put(b){if(typeof b==='string')b=E.encode(b);parts.push(b);len+=b.length}
+    var N=canvases.length,per=10,PG=Math.ceil(N/per),total=2+N+2*PG;
+    var CW=242.64,CH=153.0,PW=595.28,PH=841.89,X0=(PW-2*CW)/2,Y0=(PH-5*CH)/2;
+    put('%PDF-1.4\n');
+    off[1]=len;put('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    var kids=[];for(var p=0;p<PG;p++)kids.push((3+N+2*p+1)+' 0 R');
+    off[2]=len;put('2 0 obj\n<< /Type /Pages /Count '+PG+' /Kids ['+kids.join(' ')+'] >>\nendobj\n');
+    canvases.forEach(function(c,i){var n=3+i,j=jpg(c);off[n]=len;
+      put(n+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.length+' >>\nstream\n');put(j);put('\nendstream\nendobj\n')});
+    for(var pg=0;pg<PG;pg++){var cn=3+N+2*pg,pn=cn+1,cs='',xo='';
+      for(var k=0;k<per;k++){var idx=pg*per+k;if(idx>=N)break;var col=k%2,row=Math.floor(k/2),x=X0+col*CW,y=PH-Y0-(row+1)*CH;
+        cs+='q '+CW+' 0 0 '+CH+' '+x.toFixed(2)+' '+y.toFixed(2)+' cm /Im'+(3+idx)+' Do Q\n0.6 G 0.4 w '+x.toFixed(2)+' '+y.toFixed(2)+' '+CW+' '+CH+' re S\n';xo+='/Im'+(3+idx)+' '+(3+idx)+' 0 R '}
+      off[cn]=len;put(cn+' 0 obj\n<< /Length '+cs.length+' >>\nstream\n'+cs+'endstream\nendobj\n');
+      off[pn]=len;put(pn+' 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+PW+' '+PH+'] /Resources << /XObject << '+xo+'>> >> /Contents '+cn+' 0 R >>\nendobj\n')}
+    var xr=len;put('xref\n0 '+(total+1)+'\n0000000000 65535 f \n');
+    for(var n=1;n<=total;n++)put(String(off[n]).padStart(10,'0')+' 00000 n \n');
+    put('trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+    return new Blob(parts,{type:'application/pdf'})}
+  function dlBlob(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
   function dl(c,name){c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()},'image/png')}
   async function myCardData(id){
     var p=((await api('/rest/v1/profiles?select=pseudo,name&id=eq.'+me()))||[])[0]||{};
@@ -68,12 +80,11 @@
     var tp=(await api('/rest/v1/toole_card_templates?select=*&active=eq.true&order=id'))||[],cur=tp[0]||{id:1,accent:'#1565FF'};
     var d=await myCardData(id);
     var h='<div class="pv"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">'+tp.map(function(t){return '<button data-t="'+t.id+'" style="flex:1;padding:10px;border-radius:12px;border:2px solid '+esc(t.accent)+';background:#fff;font-weight:700;color:'+esc(t.accent)+'">'+esc(t.name)+'</button>'}).join('')+'</div>'+
-      '<button class="d1" style="'+BS+'">Télécharger recto (PNG 300 dpi)</button><button class="d2" style="'+BS+'">Télécharger verso (PNG 300 dpi)</button><button class="od" style="'+BT+'">Demander l\'impression au secrétariat</button>';
+      '<button class="d1" style="'+BS+'">Télécharger ma carte (PDF)</button><button class="od" style="'+BT+'">Demander l\'impression au secrétariat</button>';
     var ov=screen('Ma carte TÕÕLé ID',h),pv=ov.querySelector('.pv');
-    async function show(){pv.innerHTML='';for(var s of ['front','back']){var c=await drawCard(s,d,cur.accent);c.style.cssText='width:100%;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.2);margin:6px 0';pv.appendChild(c)}}
+    async function show(){pv.innerHTML='';var c=await drawCard(d,cur.accent);c.style.cssText='width:100%;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.2)';pv.appendChild(c)}
     ov.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){cur=tp.filter(function(t){return t.id==b.dataset.t})[0];show()}});
-    ov.querySelector('.d1').onclick=async function(){dl(await drawCard('front',d,cur.accent),'toole-id-recto.png')};
-    ov.querySelector('.d2').onclick=async function(){dl(await drawCard('back',d,cur.accent),'toole-id-verso.png')};
+    ov.querySelector('.d1').onclick=async function(){dlBlob(pdfCards([await drawCard(d,cur.accent)]),'ma-carte-toole-id.pdf')};
     ov.querySelector('.od').onclick=async function(){try{await TooleID.orderCard(cur.id);alert('Demande envoyée au secrétariat')}catch(e){alert('Erreur : '+(e.message||e))}};
     show()}
 
@@ -86,15 +97,24 @@
 
   async function center(){
     var o=(await TooleID.staffOrders())||[];
-    var ov=screen('Centre d\'impression TÕÕLé','<div class="ls"></div>'),ls=ov.querySelector('.ls');
+    var ov=screen('Centre d\'impression TÕÕLé','<div class="ls"></div><button class="gp" style="'+BT+'">Générer le PDF (cartes cochées)</button>'),ls=ov.querySelector('.ls');
     if(!o.length)ls.innerHTML='<p>Aucune demande.</p>';
+    var todo={'Demande envoyée':1,'En attente de validation':1,'En préparation':1};
     o.forEach(function(r){var t=r.toole_id||{};var w=document.createElement('div');w.style.cssText='padding:12px;border:1px solid #cfe0ff;border-radius:12px;margin:8px 0';
-      w.innerHTML='<b>'+esc(t.id_number||'?')+'</b> <span style="color:#5b6b85;font-size:13px">'+new Date(r.created_at).toLocaleDateString()+'</span><select style="display:block;width:100%;margin:8px 0;padding:10px;border-radius:10px">'+ST.map(function(s){return '<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select><button class="pr" style="'+BS+';margin:0">Fichiers à imprimer</button>';
-      w.querySelector('select').onchange=async function(){try{await TooleID.staffSetStatus(r.id,this.value)}catch(e){alert('Erreur : '+(e.message||e))}};
-      w.querySelector('.pr').onclick=async function(){try{var pub=await TooleID.fetchPublic(t.public_token);if(!pub)return alert('Compte introuvable ou QR suspendu');pub.token=t.public_token;
-        var tp=((await api('/rest/v1/toole_card_templates?select=accent&id=eq.'+(r.template_id||1)))||[])[0]||{};
-        dl(await drawCard('front',pub,tp.accent),'carte-'+t.id_number+'-recto.png');dl(await drawCard('back',pub,tp.accent),'carte-'+t.id_number+'-verso.png')}catch(e){alert('Erreur : '+(e.message||e))}};
-      ls.appendChild(w)})}
+      w.innerHTML='<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" class="ck" '+(todo[r.status]?'checked':'')+' style="width:22px;height:22px"><b>'+esc(t.id_number||'?')+'</b><span style="color:#5b6b85;font-size:13px">'+new Date(r.created_at).toLocaleDateString()+'</span></label><select style="display:block;width:100%;margin-top:8px;padding:10px;border-radius:10px">'+ST.map(function(s){return '<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select>';
+      w.querySelector('select').onchange=async function(){try{await TooleID.staffSetStatus(r.id,this.value);r.status=this.value}catch(e){alert('Erreur : '+(e.message||e))}};
+      r._ck=w.querySelector('.ck');ls.appendChild(w)});
+    ov.querySelector('.gp').onclick=async function(){
+      var sel=o.filter(function(r){return r._ck&&r._ck.checked&&r.toole_id});
+      if(!sel.length)return alert('Coche au moins une carte');
+      try{var cv=[];
+        for(var r of sel){var t=r.toole_id,pub=await TooleID.fetchPublic(t.public_token);if(!pub)continue;pub.token=t.public_token;
+          var tp=((await api('/rest/v1/toole_card_templates?select=accent&id=eq.'+(r.template_id||1)))||[])[0]||{};cv.push(await drawCard(pub,tp.accent))}
+        if(!cv.length)return alert('Aucun compte valide');
+        dlBlob(pdfCards(cv),'cartes-toole-id.pdf');
+        if(confirm('PDF créé ('+cv.length+' cartes). Passer ces demandes en "En préparation" ?')){
+          for(var r2 of sel){if(r2.status==='Demande envoyée'||r2.status==='En attente de validation'){await TooleID.staffSetStatus(r2.id,'En préparation')}}alert('Statuts mis à jour')}
+      }catch(e){alert('Erreur : '+(e.message||e))}}}
 
   async function hub(){
     var id=await TooleID.myId();if(!id)return alert('TÕÕLé ID indisponible pour ce compte');

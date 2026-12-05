@@ -19,9 +19,4 @@
     }catch(e){if(!/cancel/i.test(String(e&&e.message||e)))alert('Erreur : '+(e.message||e))}
   }
   window.TooleIDScan=scan;
-  setInterval(function(){var pr=document.getElementById('scrProfil');
-    if(!pr||document.getElementById('tsBtn')||!document.getElementById('tiBtn'))return;
-    var b=document.createElement('button');b.id='tsBtn';b.textContent='Scanner un TÕÕLé ID';
-    b.style.cssText='display:block;margin:0 auto 16px;padding:12px 22px;border:2px solid #1565FF;border-radius:14px;background:#fff;color:#1565FF;font-weight:700;font-size:15px';
-    b.onclick=scan;document.getElementById('tiBtn').after(b)},800);
 })();
