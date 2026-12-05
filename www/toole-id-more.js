@@ -35,6 +35,12 @@
    '.tid-bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px);background:linear-gradient(transparent,#f2f6ff 35%)}'+
    '.tid-chips{display:flex;gap:8px;margin:14px 0}.tid-chp{flex:1;text-align:center;padding:11px 4px;border-radius:14px;border:2px solid;font-weight:800;font-size:14px;background:#fff;cursor:pointer}'+
    '.tid-hint{color:#5b6b85;font-size:14px;line-height:1.45;margin:0 0 14px}'+
+   '.tid-sec{background:#fff;border-radius:18px;padding:14px 16px 16px;margin:12px 0;box-shadow:0 2px 10px rgba(10,42,102,.06)}'+
+   '.tid-sh{display:flex;align-items:center;justify-content:space-between;gap:10px}.tid-sh b{font-size:16px}.tid-sh small{display:block;color:#5b6b85;font-size:12px;font-weight:600;margin-top:2px}'+
+   '.tid-li{display:flex;gap:8px;align-items:center;margin-top:10px}.tid-li .tid-in{flex:1;min-width:0}'+
+   '.tid-scr .tid-tg{flex:none;width:96px;height:48px;line-height:48px;text-align:center;border-radius:14px;background:#eef3ff;color:#1565FF;font-weight:800;font-size:13px;cursor:pointer}'+
+   '.tid-scr .tid-rm{flex:none;width:40px;height:48px;line-height:48px;text-align:center;color:#c4281c;font-size:20px;font-weight:800;cursor:pointer}'+
+   '.tid-scr .tid-add{display:block;margin-top:12px;padding:12px;border:2px dashed #b7cdfb;border-radius:14px;text-align:center;color:#1565FF;font-weight:800;font-size:14px;cursor:pointer}'+
    '.tid-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);max-width:88vw;background:#0a2a66;color:#fff;padding:13px 20px;border-radius:30px;font:600 14px system-ui,sans-serif;z-index:2147483000;box-shadow:0 8px 24px rgba(0,0,0,.3);text-align:center}'+
    '.tid-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(10,20,50,.55);display:flex;align-items:center;justify-content:center;padding:24px}'+
    '.tid-dlg{background:#fff;border-radius:22px;padding:22px;max-width:360px;width:100%;color:#0a2a66;font-family:system-ui,sans-serif}'+
@@ -98,12 +104,12 @@
     // vague bas-gauche
     x.beginPath();x.moveTo(0,H*.88);x.bezierCurveTo(W*.05,H*.95,W*.16,H*.985,W*.30,H);x.lineTo(0,H);x.closePath();x.fillStyle=grad(0,H*.88,W*.30,H,acc,deep);x.fill();
     // vague bas-droite (bande claire puis zone sombre)
-    x.beginPath();x.moveTo(W*.40,H);x.bezierCurveTo(W*.56,H*.90,W*.80,H*.70,W,H*.52);x.lineTo(W,H);x.closePath();x.fillStyle=grad(W*.4,H,W,H*.5,acc,shade(acc,.25));x.fill();
-    x.beginPath();x.moveTo(W*.48,H);x.bezierCurveTo(W*.63,H*.93,W*.82,H*.79,W,H*.64);x.lineTo(W,H);x.closePath();x.fillStyle=grad(W*.5,H,W,H*.6,deep,shade(acc,-0.2));x.fill();
+    x.beginPath();x.moveTo(W*.40,H);x.bezierCurveTo(W*.58,H*.93,W*.82,H*.80,W,H*.64);x.lineTo(W,H);x.closePath();x.fillStyle=grad(W*.4,H,W,H*.5,acc,shade(acc,.25));x.fill();
+    x.beginPath();x.moveTo(W*.48,H);x.bezierCurveTo(W*.65,H*.96,W*.84,H*.86,W,H*.74);x.lineTo(W,H);x.closePath();x.fillStyle=grad(W*.5,H,W,H*.6,deep,shade(acc,-0.2));x.fill();
     // tour et arbre (silhouettes)
-    x.fillStyle='rgba(6,20,80,.55)';x.beginPath();x.moveTo(W*.885,H*.86);x.lineTo(W*.898,H*.68);x.lineTo(W*.908,H*.68);x.lineTo(W*.922,H*.86);x.closePath();x.fill();
-    x.fillRect(W*.891,H*.655,W*.024,H*.03);
-    x.beginPath();x.arc(W*.80,H*.82,32,0,Math.PI*2);x.arc(W*.83,H*.81,26,0,Math.PI*2);x.fill();x.fillRect(W*.808,H*.82,10,H*.06);
+    x.fillStyle='rgba(6,20,80,.55)';x.beginPath();x.moveTo(W*.885,H*.93);x.lineTo(W*.898,H*.77);x.lineTo(W*.908,H*.77);x.lineTo(W*.922,H*.93);x.closePath();x.fill();
+    x.fillRect(W*.891,H*.745,W*.024,H*.03);
+    x.beginPath();x.arc(W*.80,H*.88,30,0,Math.PI*2);x.arc(W*.83,H*.87,24,0,Math.PI*2);x.fill();x.fillRect(W*.808,H*.88,10,H*.05);
     // drapeau
     var fw=112,fh=72,fx=W-fw-36,fy=H-fh-34;rr(fx,fy,fw,fh,10);x.save();x.clip();
     x.fillStyle='#e8312a';x.fillRect(fx,fy,fw,fh/2);x.fillStyle='#1f9b4d';x.fillRect(fx,fy+fh/2,fw,fh/2);
@@ -130,11 +136,26 @@
     // slogan sous le QR
     x.fillStyle=deep;x.font='italic bold 34px sans-serif';x.fillText('Mon identité, un scan suffit.',70,H*.80);
     x.strokeStyle=deep;x.lineWidth=4;x.beginPath();x.moveTo(90,H*.83);x.quadraticCurveTo(190,H*.815,300,H*.823);x.stroke();
-    // identité du porteur
-    x.fillStyle=deep;x.font='bold 46px sans-serif';var y=wrap(d.name||d.pseudo||'',420,250,520,54);
-    var hp=d.pseudo&&d.name;x.fillStyle=acc;x.font='bold 32px sans-serif';if(hp)x.fillText('@'+d.pseudo,420,y+2);
-    x.fillStyle='#5b6b85';x.font='20px sans-serif';x.fillText('Identifiant',420,y+(hp?62:14));
-    x.fillStyle=deep;x.font='bold 28px monospace';x.fillText(d.id_number||'',420,y+(hp?98:50));
+    // informations du porteur (uniquement des données saisies par la personne)
+    var X=420,MW=W-X-70;
+    function fit(t,mw){t=String(t||'');if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'}
+    function lines(t,mw,max){var w=String(t).split(/\s+/),o=[],l='';w.forEach(function(k){var n=l?l+' '+k:k;if(x.measureText(n).width>mw&&l){o.push(l);l=k}else l=n});if(l)o.push(l);if(o.length>max){o=o.slice(0,max);o[max-1]=fit(o[max-1]+'…',mw)}return o}
+    var nm=d.name||d.pseudo||'',two=false,y=226;
+    x.font='bold 40px sans-serif';var nl=lines(nm,MW,2);two=nl.length>1;if(two)x.font='bold 34px sans-serif';
+    x.fillStyle=deep;nl.forEach(function(t,i){x.fillText(t,X,y+i*(two?38:0))});y+=(two?38:0);
+    var jb=[d.job,d.company].filter(Boolean).join(' · ');
+    if(jb){y+=32;x.fillStyle=acc;x.font='bold 23px sans-serif';x.fillText(fit(jb,MW),X,y)}
+    y+=28;x.fillStyle='#5b6b85';x.font='18px monospace';x.fillText(fit((d.name&&d.pseudo?'@'+d.pseudo+'  ·  ':'')+(d.id_number||''),MW),X,y);
+    y+=16;x.strokeStyle=acc;x.globalAlpha=.35;x.lineWidth=2;x.beginPath();x.moveTo(X,y);x.lineTo(X+MW,y);x.stroke();x.globalAlpha=1;
+    var rows=[];
+    (d.phones||[]).forEach(function(p,i){if(p&&p.v)rows.push({l:p.l||'Tél',v:p.v,pr:[1,2,5,8,9][i]||9,o:i})});
+    (d.emails||[]).forEach(function(p,i){if(p&&p.v)rows.push({l:'E-mail',v:p.v,pr:i?7:3,o:100+i})});
+    (d.links||[]).forEach(function(p,i){if(p&&p.v)rows.push({l:p.l||'Lien',v:p.v,pr:i?10:6,o:200+i})});
+    if(d.address)rows.push({l:'Adresse',v:d.address,pr:4,o:300});
+    var top=y+34,cap=Math.max(0,Math.floor((470-top)/30)+1);
+    rows.sort(function(a,b){return a.pr-b.pr});rows=rows.slice(0,cap).sort(function(a,b){return a.o-b.o});
+    rows.forEach(function(r,i){var ry=top+i*30;x.fillStyle='#5b6b85';x.font='bold 14px sans-serif';x.fillText(fit(String(r.l).toUpperCase(),84),X,ry);
+      x.fillStyle=deep;x.font='600 22px sans-serif';x.fillText(fit(r.v,MW-100),X+100,ry)});
     return c}
   // PDF : plusieurs cartes par page A4 (2 x 5), recto seulement, traits de découpe
   function jpg(c){var b=atob(c.toDataURL('image/jpeg',0.95).split(',')[1]),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
@@ -161,26 +182,57 @@
   function dlBlob(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
   function dl(c,name){c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()},'image/png')}
 
+  function arr(v,old){return Array.isArray(v)&&v.length?v:(old?[{l:'Mobile',v:old}]:[])}
+  async function myVis(){return ((await api('/rest/v1/toole_id_visibility?select=*&user_id=eq.'+me()))||[])[0]||{}}
   async function myCardData(id){
-    var p=((await api('/rest/v1/profiles?select=pseudo,name&id=eq.'+me()))||[])[0]||{};
-    var v=((await api('/rest/v1/toole_id_visibility?select=*&user_id=eq.'+me()))||[])[0]||{};
-    return {id_number:id.id_number,token:id.public_token,pseudo:p.pseudo,name:v.show_name===false?null:real(p.name),bio:v.show_bio?v.bio:null,
-      phone:v.show_phone?v.phone:null,email:v.show_email?v.public_email:null,job:v.show_job?v.job:null,company:v.show_job?v.company:null}}
+    var p=((await api('/rest/v1/profiles?select=pseudo,name&id=eq.'+me()))||[])[0]||{},v=await myVis();
+    return {id_number:id.id_number,token:id.public_token,pseudo:p.pseudo,
+      name:v.show_name===false?null:(v.full_name||real(p.name)),
+      job:v.show_job?v.job:null,company:v.show_job?v.company:null,
+      phones:v.show_phone?arr(v.phones,v.phone):[],emails:v.show_email?arr(v.emails,v.public_email).map(function(e){return{l:e.l||'E-mail',v:e.v}}):[],
+      links:v.show_links?arr(v.link_list):[],address:v.show_address?v.address:null}}
 
   // ---------- Écrans
-  async function privacy(){
-    var v=((await api('/rest/v1/toole_id_visibility?select=*&user_id=eq.'+me()))||[])[0]||{};
-    var T=[['show_name','Mon nom'],['show_photo','Ma photo'],['show_bio','Ma description'],['show_phone','Mon téléphone'],['show_email','Mon e-mail'],['show_links','Mes liens'],['show_job','Ma profession et mon entreprise']];
-    var F=[['bio','Description','ta'],['phone','Téléphone'],['public_email','E-mail public'],['links','Liens'],['job','Profession'],['company','Entreprise']];
-    var h='<p class="tid-hint">Choisis ce que voit une personne qui scanne ton QR. Rien n\'est affiché sans ton accord.</p><div class="tid-grp">';
-    T.forEach(function(t){h+='<div class="tid-sr"><span>'+t[1]+'</span><label class="tid-sw"><input type="checkbox" data-k="'+t[0]+'" '+(v[t[0]]?'checked':'')+'><span></span></label></div>'});
-    h+='</div><div class="tid-h" style="font-size:17px;margin:6px 2px">Informations à partager</div>';
-    F.forEach(function(f){h+='<label class="tid-lb">'+f[1]+'</label>'+(f[2]==='ta'?'<textarea data-f="'+f[0]+'" class="tid-in tid-ta">'+esc(v[f[0]])+'</textarea>':'<input data-f="'+f[0]+'" class="tid-in" value="'+esc(v[f[0]])+'">')});
-    var ov=screen('Confidentialité',h,'<button class="tid-btn tid-sv">Enregistrer</button>');
-    ov.querySelector('.tid-sv').onclick=async function(){var p={};
-      ov.querySelectorAll('[data-k]').forEach(function(i){p[i.dataset.k]=i.checked});
-      ov.querySelectorAll('[data-f]').forEach(function(i){var x=(i.value!==undefined?i.value:i.textContent)||'';p[i.dataset.f]=x.trim()||null});
-      try{await TooleID.saveVisibility(p);toast('Enregistré ✓');ov.remove()}catch(e){toast('Erreur : '+(e.message||e))}}}
+  // ---------- Mes informations (données réelles, plusieurs numéros / e-mails / liens)
+  var PL=['Mobile','WhatsApp','Bureau','Autre'],LL=['Site web','Facebook','TikTok','Instagram','LinkedIn','YouTube','Autre'],EL=['Perso','Pro'];
+  async function infos(){
+    var v=await myVis(),p=((await api('/rest/v1/profiles?select=name&id=eq.'+me()))||[])[0]||{};
+    var S={ph:arr(v.phones,v.phone).map(function(z){return{l:z.l,v:z.v}}),em:arr(v.emails,v.public_email).map(function(z){return{l:z.l&&z.l!=='Mobile'?z.l:'Perso',v:z.v}}),li:arr(v.link_list).map(function(z){return{l:z.l,v:z.v}})};
+    var LIM={ph:5,em:3,li:6},OPT={ph:PL,em:EL,li:LL},DEF={ph:'Mobile',em:'Perso',li:'Site web'},PH={ph:'+226 70 00 00 00',em:'nom@exemple.com',li:'Adresse ou nom d\'utilisateur'};
+    function sw(k,t,sub){return '<div class="tid-sh"><div><b>'+t+'</b><small>'+sub+'</small></div><label class="tid-sw"><input type="checkbox" data-k="'+k+'" '+(v[k]?'checked':'')+'><span></span></label></div>'}
+    var h='<p class="tid-hint">Écris uniquement des informations réelles : elles apparaîtront sur ta carte et sur ta fiche. L\'interrupteur de chaque bloc décide s\'il est visible quand on scanne ton QR.</p>'+
+      '<div class="tid-sec">'+sw('show_name','Nom complet','Visible au scan')+'<input data-f="full_name" class="tid-in" style="margin-top:10px" maxlength="60" placeholder="Prénom et nom" value="'+esc(v.full_name||(p.name&&!/^(joueur|player|utilisateur)$/i.test(p.name.trim())?p.name:''))+'"></div>'+
+      '<div class="tid-sec">'+sw('show_job','Profession et entreprise','Visible au scan')+'<input data-f="job" class="tid-in" style="margin-top:10px" maxlength="60" placeholder="Profession ou activité" value="'+esc(v.job)+'"><input data-f="company" class="tid-in" style="margin-top:8px" maxlength="60" placeholder="Entreprise ou organisation" value="'+esc(v.company)+'"></div>'+
+      '<div class="tid-sec">'+sw('show_bio','Description','Visible au scan (160 caractères max.)')+'<textarea data-f="bio" class="tid-in tid-ta" style="margin-top:10px" maxlength="160" placeholder="Quelques mots sur toi">'+esc(v.bio)+'</textarea></div>'+
+      '<div class="tid-sec">'+sw('show_phone','Téléphones','Visible au scan · jusqu\'à 5 numéros')+'<div class="L" data-l="ph"></div><div class="tid-add" data-a="ph">+ Ajouter un numéro</div></div>'+
+      '<div class="tid-sec">'+sw('show_email','E-mails','Visible au scan · jusqu\'à 3 adresses')+'<div class="L" data-l="em"></div><div class="tid-add" data-a="em">+ Ajouter une adresse e-mail</div></div>'+
+      '<div class="tid-sec">'+sw('show_links','Liens et réseaux sociaux','Visible au scan · jusqu\'à 6 liens')+'<div class="L" data-l="li"></div><div class="tid-add" data-a="li">+ Ajouter un lien</div></div>'+
+      '<div class="tid-sec">'+sw('show_address','Adresse ou ville','Visible au scan')+'<input data-f="address" class="tid-in" style="margin-top:10px" maxlength="90" placeholder="Quartier, ville, pays" value="'+esc(v.address)+'"></div>'+
+      '<div class="tid-sec">'+sw('show_photo','Photo de profil','Visible au scan')+'</div>'+
+      '<p class="tid-hint">Sur une carte imprimée, les informations ne peuvent plus être cachées. N\'affiche que ce que tu acceptes de montrer.</p>';
+    var ov=screen('Mes informations',h,'<button class="tid-btn tid-sv">Enregistrer</button>');
+    function draw(k){var box=ov.querySelector('[data-l="'+k+'"]');box.innerHTML='';
+      S[k].forEach(function(it,i){var r=document.createElement('div');r.className='tid-li';
+        r.innerHTML='<button class="tid-tg">'+esc(it.l||DEF[k])+'</button><input class="tid-in" maxlength="90" placeholder="'+esc(PH[k])+'" value="'+esc(it.v)+'"><button class="tid-rm">✕</button>';
+        r.querySelector('.tid-tg').onclick=function(){var o=OPT[k],n=(o.indexOf(it.l)+1)%o.length;it.l=o[n];this.textContent=it.l};
+        r.querySelector('input').oninput=function(){it.v=this.value};
+        r.querySelector('.tid-rm').onclick=function(){S[k].splice(i,1);draw(k)};box.appendChild(r)});
+      var ad=ov.querySelector('[data-a="'+k+'"]');ad.style.display=S[k].length>=LIM[k]?'none':'block'}
+    ['ph','em','li'].forEach(function(k){draw(k);ov.querySelector('[data-a="'+k+'"]').onclick=function(){S[k].push({l:DEF[k],v:''});draw(k)}});
+    ov.querySelector('.tid-sv').onclick=async function(){
+      var P={},bad=null;
+      ov.querySelectorAll('[data-k]').forEach(function(i){P[i.dataset.k]=i.checked});
+      ov.querySelectorAll('[data-f]').forEach(function(i){var x=(i.value!==undefined?i.value:i.textContent)||'';P[i.dataset.f]=x.trim()||null});
+      if(P.full_name&&P.full_name.length<2)bad='Le nom complet est trop court';
+      function clean(a){return a.map(function(z){return{l:z.l,v:String(z.v||'').trim()}}).filter(function(z){return z.v})}
+      var ph=clean(S.ph),em=clean(S.em),li=clean(S.li);
+      ph.forEach(function(z){if(!/^\+?[0-9][0-9 ().-]{6,18}$/.test(z.v)||z.v.replace(/\D/g,'').length<8)bad='Numéro invalide : '+z.v});
+      em.forEach(function(z){if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(z.v))bad='E-mail invalide : '+z.v});
+      var dup={};ph.concat(em,li).forEach(function(z){var k=z.v.toLowerCase();if(dup[k])bad='Doublon : '+z.v;dup[k]=1});
+      if(bad)return toast(bad);
+      P.phones=ph;P.emails=em;P.link_list=li;P.phone=ph[0]?ph[0].v:null;P.public_email=em[0]?em[0].v:null;
+      try{await TooleID.saveVisibility(P);toast('Informations enregistrées ✓');ov.remove()}catch(e){toast('Erreur : '+(e.message||e))}}}
+  var privacy=infos;
 
   async function card(id){
     var tp=(await api('/rest/v1/toole_card_templates?select=*&active=eq.true&order=id'))||[],cur=tp[0]||{id:1,accent:'#1565FF'};
@@ -199,13 +251,13 @@
 
   async function hub(){
     var id=await TooleID.myId();if(!id)return toast('TÕÕLé ID indisponible pour ce compte');
-    var p={};try{p=((await api('/rest/v1/profiles?select=pseudo,name&id=eq.'+me()))||[])[0]||{}}catch(e){}
+    var p={},vz={};try{p=((await api('/rest/v1/profiles?select=pseudo,name&id=eq.'+me()))||[])[0]||{};vz=await myVis()}catch(e){}p.name=vz.full_name||p.name;
     var link=SITE+'id.html?t='+id.public_token,off=id.status==='suspendu';
     var h='<div class="tid-card"><span class="tid-chip">'+(off?'SUSPENDU':'TÕÕLé ID · ACTIF')+'</span><div class="tid-qr">'+TooleID.qrSvg(id.public_token)+'</div>'+
       '<div style="font-size:21px;font-weight:800">'+esc(real(p.name)||p.pseudo||'')+'</div>'+(p.pseudo&&real(p.name)?'<div style="opacity:.85;margin-top:2px">@'+esc(p.pseudo)+'</div>':'')+
       '<div style="margin-top:10px;font-family:monospace;font-size:13px;opacity:.9">'+esc(id.id_number)+'</div></div>'+
       '<div class="tid-tiles"><div class="tid-tile tid-a1"><b>📤</b>Partager</div>'+(window.TooleIDScan?'<div class="tid-tile tid-a2"><b>📷</b>Scanner</div>':'<div class="tid-tile" style="opacity:.4"><b>📷</b>Scanner</div>')+'<div class="tid-tile tid-a3"><b>🪪</b>Ma carte</div></div>'+
-      '<div class="tid-row tid-a4"><span>🔒 Confidentialité</span><i>›</i></div><div class="tid-row d tid-a7"><span>♻️ Remplacer mon QR Code</span><i>›</i></div>';
+      '<div class="tid-row tid-a4"><span>📝 Mes informations</span><i>›</i></div><div class="tid-row d tid-a7"><span>♻️ Remplacer mon QR Code</span><i>›</i></div>';
     var ov=screen('TÕÕLé ID',h);function on(c,f){var e=ov.querySelector(c);if(e)e.onclick=f}
     on('.tid-a1',function(){shareLink(link)});on('.tid-a2',function(){window.TooleIDScan()});on('.tid-a3',function(){card(id)});on('.tid-a4',privacy);
     on('.tid-a7',async function(){if(!(await ask("L'ancien QR ne fonctionnera plus. Les cartes déjà imprimées seront à refaire. Continuer ?",'Remplacer')))return;
