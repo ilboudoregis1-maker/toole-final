@@ -15,7 +15,7 @@ function ovOpen(){if(OV)return;OV=E("div","position:fixed;left:0;top:0;right:0;b
 function ovClose(){if(OV){OV.remove();OV=null;CB=null}}
 function shell(title,onBack){var t=th();ovOpen();OV.innerHTML="";OV.style.background=t.bg;OV.style.color=t.tx;CB=onBack;
 var h=E("div","display:flex;align-items:center;gap:8px;padding:10px 12px;background:"+t.card+";border-bottom:1px solid "+t.bd);
-var b=E("button","border:0;background:transparent;font-size:24px;color:"+t.tx+";padding:2px 8px","←");b.type="button";b.onclick=onBack;h.appendChild(b);
+var b=E("button","border:0;background:transparent;font-size:24px;color:"+t.tx+";padding:2px 8px;width:auto!important;margin:0!important;flex:none;box-shadow:none","←");b.type="button";b.onclick=onBack;h.appendChild(b);
 h.appendChild(E("div","font-weight:800;font-size:17px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap",esc(title)));OV.appendChild(h);
 var c=E("div","flex:1;overflow-y:auto;padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))");OV.appendChild(c);return c}
 function photo(box,ref){if(!ref||!window.tgUrl)return;
@@ -57,7 +57,7 @@ var t=th(),mine=s.user_id===ME(),b=shell(s.shop_name,function(){own?ovClose():li
 var hd=E("div","display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:linear-gradient(135deg,#00c2e0,#2f6fe0);color:#fff");
 hd.appendChild(ava(s.shop_name,64,28,"rgba(255,255,255,.22)"));
 var cn=E("div","font-size:12px;opacity:.9;margin-top:4px","");
-var hi=E("div","flex:1;min-width:0","<div style='font-weight:800;font-size:19px'>"+esc(s.shop_name)+"</div>"+(s.description?"<div style='"+CLAMP+"-webkit-line-clamp:3;font-size:13px;opacity:.92;margin-top:3px'>"+esc(s.description)+"</div>":""));
+var hi=E("div","flex:1;min-width:0","<div style='font-weight:800;font-size:19px'>"+esc(s.shop_name)+"</div>"+(s.description?"<div style='"+CLAMP+"-webkit-line-clamp:unset;white-space:pre-line;font-size:13px;opacity:.92;margin-top:3px'>"+esc(s.description)+"</div>":""));
 hi.appendChild(cn);hd.appendChild(hi);b.appendChild(hd);
 if(mine){var ad=E("button",BTN,ic("plus",18)+"Ajouter un produit");ad.type="button";ad.onclick=function(){addView(s,own)};b.appendChild(ad)}
 var L=E("div","margin-top:14px","<p style='opacity:.7'>Chargement…</p>");b.appendChild(L);
