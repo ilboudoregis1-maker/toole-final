@@ -41,8 +41,8 @@ ov.onclick=function(e){if(e.target===ov)ov.remove()};
 var sh=document.createElement("div");sh.style.cssText="width:100%;background:#fff;border-top:4px solid #00a8c8;border-radius:22px 22px 0 0;padding:16px 16px 26px;color:#0b2a3a";
 sh.innerHTML='<div style="font:800 15px \'Exo 2\',sans-serif;letter-spacing:.14em;color:#0097a7">NOUVEAU STATUT</div><button class="tsc" id="cV"><i>🎬</i><span>Vidéo<small>'+(window.__tvDur?window.__tvDur():30)+' secondes max, rognage, musique, stickers</small></span></button><button class="tsc" id="cP"><i>🖼</i><span>Photo + son<small>15 secondes avec la musique de ton téléphone</small></span></button><button class="tsc" id="cT"><i>✍️</i><span>Texte<small>Un message sur fond de couleur</small></span></button>';
 ov.appendChild(sh);document.body.appendChild(ov);
-sh.querySelector("#cV").onclick=function(){ov.remove();studio("video")};
-sh.querySelector("#cP").onclick=function(){ov.remove();studio("photo")};
+sh.querySelector("#cV").onclick=function(){ov.remove();if(window.tpsStatut)window.tpsStatut("video");else studio("video")};
+sh.querySelector("#cP").onclick=function(){ov.remove();if(window.tpsStatut)window.tpsStatut("photo");else studio("photo")};
 sh.querySelector("#cT").onclick=function(){ov.remove();textStatus()}};
 function textStatus(){
 var bi=0,ed=document.createElement("div");ed.id="tsEd";
