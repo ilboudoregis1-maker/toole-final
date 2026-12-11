@@ -131,8 +131,7 @@ if(tn&&(S.playing||S.ex)&&t<(c.td||.6)){if(tn===1){X.fillStyle="rgba(0,0,0,"+u+"
 /* textes et stickers animés */
 function mtPickSk(){if(!window.TWOW)return;TWOW.pickSticker(function(id){snap();S.texts.push({t:"",sk:id,a:S.t,b:Math.min(S.t+3,Math.max(S.t+.5,total())),p:.5,x:.5,s:150,c:"#ffffff",e:1,an:2});S.ts=S.texts.length-1;layout();draw()})}
 function mtTtsAdd(v){if(!window.TWOW)return;var it={t:v,a:S.t,lang:S.ttsLang||"fr",buf:null,_p:0};S.tts.push(it);layout();toast("Création de la voix…",2500);TWOW.ttsBuffer(v,it.lang).then(function(b){it.buf=b;it.b=null;if(R)layout();toast(b?"Voix prête ✓ (incluse dans l'export)":"Pas de réseau : voix audible ici mais absente de l'export",4000)})}
-function mtTts(){S.tts=S.tts||[];var L=S.tts,lg=S.ttsLang||"fr";sub(["＋ Écrire une voix","Lire le texte choisi","Langue : "+lg.toUpperCase(),"Écouter","Suppr. dernière ("+L.length+")","✨ Sous-titres auto"],-1,function(i){
-if(i===5){tpSousTitres();return}
+function mtTts(){S.tts=S.tts||[];var L=S.tts,lg=S.ttsLang||"fr";sub(["＋ Écrire une voix","Lire le texte choisi","Langue : "+lg.toUpperCase(),"Écouter","Suppr. dernière ("+L.length+")"],-1,function(i){
 if(i===0){ask("Texte à dire à voix haute…",function(v){mtTtsAdd(v)});return}
 if(i===1){var o=S.texts[S.ts];if(!o||!o.t){toast("Choisis d'abord un texte",2000);return}mtTtsAdd(o.t);return}
 if(i===2){S.ttsLang=lg==="fr"?"en":"fr";toast("Langue : "+S.ttsLang.toUpperCase(),1500);mtTts();return}
@@ -410,24 +409,6 @@ function tpVoix(z,T){(S.tts||[]).forEach(function(it){var l=E("div","el"),nm=E("
   peindre()};
  br.onpointerup=br.onpointercancel=function(){if(m){m="";it._p=0;layout()}};
 })}
-var tpAsr=null;
-async function tpSousTitres(){if(!S.clips.length){toast("Ajoute d'abord une vidéo");return}
- pause();var n=0;
- try{
-  if(!tpAsr){if(!localStorage.tpAsrOk&&!(await tpAccord()))return;toast("Premier usage : téléchargement du modèle (Internet requis)…",8000);
-   ["ImageData","ImageBitmap","OffscreenCanvas","HTMLCanvasElement","HTMLImageElement"].forEach(function(k){if(typeof window[k]!=="function")window[k]=function(){}});if(typeof SharedArrayBuffer==="undefined")window.SharedArrayBuffer=ArrayBuffer;var m=await Promise.reject(new Error("indisponible"));m.env.allowLocalModels=false;if(m.env.backends&&m.env.backends.onnx)m.env.backends.onnx.wasm.numThreads=1;
-   tpAsr=await m.pipeline("automatic-speech-recognition","Xenova/whisper-base");localStorage.tpAsrOk=1}
-  toast("Écoute de la vidéo… patiente, l'écran peut se figer",8000);
-  for(var i=0;i<S.clips.length;i++){var c=S.clips[i],ac=new AudioContext(),buf;
-   try{buf=await ac.decodeAudioData(await SRC[c.u].arrayBuffer())}catch(e){continue}finally{ac.close()}
-   var dur=Math.min(buf.duration,c.out)-c.in;if(dur<.3)continue;
-   var off=new OfflineAudioContext(1,Math.ceil(dur*16000),16000),s=off.createBufferSource();s.buffer=buf;s.connect(off.destination);s.start(0,c.in,dur);
-   var pcm=(await off.startRendering()).getChannelData(0);
-   var r=await tpAsr(pcm,{language:S.ttsLang==="en"?"english":"french",task:"transcribe",return_timestamps:true,chunk_length_s:30,stride_length_s:5});
-   (r.chunks||[]).forEach(function(k){var txt=k.text.trim();if(!txt)return;var a=k.timestamp[0],b=k.timestamp[1]==null?dur:k.timestamp[1];
-    S.texts.push({t:txt,a:startOf(i)+a/c.sp,b:startOf(i)+Math.max(a+.5,b)/c.sp,p:.86,x:.5,s:34,c:"#ffffff",st:1});n++})}
-  S.ts=S.texts.length-1;layout();draw();toast(n?n+" sous-titres ajoutés ✓":"Aucune parole détectée",3500)
- }catch(e){toast("Sous-titres indisponibles pour l'instant.",4000);void(((e&&e.message)||e)+" | manque : "+["Float16Array","BigInt64Array","SharedArrayBuffer","OffscreenCanvas","ImageData","ReadableStream","caches","structuredClone"].filter(function(k){return typeof window[k]==="undefined"}).join(",")+" | "+((navigator.userAgent.match(/Chrome\/[\d.]+/)||[""])[0])+" | "+String((e&&e.stack)||"").split("\n").slice(1,4).map(function(x){return x.trim().slice(-60)}).join(" ← "),25000)}}
 function tpGestes(){var pts={},o=null,dep=null;CV.style.touchAction="none";
 function pos(e){var r=CV.getBoundingClientRect(),s=Math.min(r.width/CV.width,r.height/CV.height);return{x:(e.clientX-r.left-(r.width-CV.width*s)/2)/s,y:(e.clientY-r.top-(r.height-CV.height*s)/2)/s}}
 function touche(p){var k=RW/W;for(var i=S.texts.length-1;i>=0;i--){var q=S.texts[i];if(S.t<q.a||S.t>q.b)continue;var sz=q.s*k,cx=(q.x==null?.5:q.x)*RW,cy=q.p*RH-(q.sk||q.fx?0:sz*.35),hw=q.sk?sz*.8:Math.min(RW*.48,Math.max(sz,(q.t||"").length*sz*.3)),hh=q.sk?sz*.8:sz*.9;if(Math.abs(p.x-cx)<hw+10&&Math.abs(p.y-cy)<hh+10)return i}return -1}
