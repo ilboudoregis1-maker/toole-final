@@ -60,7 +60,7 @@ function loop(){
   var s=ensure();
   if(s){
     var W=comp.width,H=comp.height,now=performance.now();
-    cx.clearRect(0,0,W,H);cx.drawImage(s,0,0,W,H);
+    if(!items.length){if(window.__snapDirty){cx.clearRect(0,0,W,H);window.__snapDirty=false}}else{window.__snapDirty=true;cx.clearRect(0,0,W,H);cx.drawImage(s,0,0,W,H);}
     items=items.filter(function(it){return now-it.t0<it.life});
     items.forEach(function(it){
       var k=(now-it.t0)/it.life;
@@ -86,7 +86,7 @@ function startMusic(){
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
     if(curA)curA.pause();
     curA=new Audio(URL.createObjectURL(musicFile));curA.loop=true;
-    var n=actx.createMediaElementSource(curA);n.connect(mixDst);n.connect(actx.destination);
+    var n=actx.createMediaElementSource(curA);
     curA.play().catch(function(){});
   }catch(e){}}
 window.snapRecStream=function(stream){
