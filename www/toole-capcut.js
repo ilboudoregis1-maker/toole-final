@@ -1,9 +1,10 @@
 window.snapImport=function(ev){
   try{
     ev.forEach(function(e){
-      var isT=e.kind==="text";
-      S.texts.push({t:e.txt,a:e.t,b:e.t+(e.dur||3),p:e.y,x:e.x,s:isT?34:110,c:e.c||"#ffffff",st:1,an:2})});
-    if(ev.length){layout();draw();toast("Effets caméra importés : modifiables dans Texte",3500)}
+      if(e.vk){S.texts.push({t:" ",vk:e.vk,a:e.t,b:e.t+(e.dur||6),x:e.x,p:e.y,s:34,c:"#ffffff",st:1,an:2})}
+      else{S.texts.push({t:e.txt,a:e.t,b:e.t+(e.dur||6),p:e.y,x:e.x,s:34,c:"#ffffff",st:1,an:2})}
+    });
+    if(ev.length){layout();draw();toast("Effets caméra importés : modifiables dans le montage",3500)}
   }catch(e){}};
 
 /* Studio Pro : filtres d'export en WebGL (remplace ctx.filter, plus rapide) */
@@ -333,7 +334,7 @@ X.drawImage(V,dx,dy,dw,dh)}
 else{var s2=Math.max(RW/vw,RH/vh);X.drawImage(V,(RW-vw*s2)/2,(RH-vh*s2)/2,vw*s2,vh*s2)}}
 else{X.fillStyle="#000";X.fillRect(0,0,RW,RH)}
 if(c)mtE(c,_mt);X.filter="none";if(S.ex&&window.glFx&&fl!=="none"){var gfx=window.glFx(CV,fl);X.clearRect(0,0,RW,RH);X.drawImage(gfx,0,0,RW,RH)}var k=RW/W;
-mtTx(k)}
+mtTx(k);if(window.snapDrawFx)window.snapDrawFx(X,S.t,RW,RH,S.texts)}
 function goto(t){var T=total();S.t=Math.max(0,Math.min(t,Math.max(0,T-.001)));var q=locate(S.t);if(!q)return;
 var c=S.clips[q.i],pos=c.in+q.off*c.sp;V.defaultPlaybackRate=c.sp;setVol(c);
 if(cur!==q.i){cur=q.i;bgT=0;V.src=c.u;var f=function(){V.removeEventListener("loadedmetadata",f);V.playbackRate=c.sp;try{V.currentTime=pos}catch(e){}};V.addEventListener("loadedmetadata",f);V.load();var ci=cur;setTimeout(function(){if(R&&cur===ci&&V.readyState<2&&!V.error)toast("Aperçu lent… readyState="+V.readyState+" réseau="+V.networkState,5000)},3500)}
