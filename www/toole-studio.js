@@ -28,7 +28,7 @@ function drawVec(c,vk,k,W,H,x,y){
   var rot=vk.m==="spin"?k*Math.PI*2:Math.sin(k*Math.PI*4)*.15;
   var r=W*.12;
   c.save();c.globalAlpha=a;c.translate(x*W,(y-k*.05)*H);c.rotate(rot);c.scale(sc,sc);
-  c.fillStyle=vk.c;c.strokeStyle=vk.c;c.lineWidth=Math.max(2,W*.008);c.shadowColor=vk.c;c.shadowBlur=W*.03;
+  c.fillStyle=vk.c;c.strokeStyle=vk.c;c.lineWidth=Math.max(2,W*.008);
   sh.f(c,r);
   if(sh.o)c.stroke();else c.fill();
   c.restore()}
