@@ -119,7 +119,7 @@ if(r.getAttribute("data-l")!==l){r.setAttribute("data-l",l);
 r.innerHTML='<div class="tg-i">'+sv("help",22)+'</div><div><b>'+(en?"How it works":"À propos")+'</b><small>'+(en?"A simple step-by-step guide":"Mises à jour et fonctionnement de TÕÕLé")+'</small></div><span class="tg-c">'+sv("next",20,"#0f172a")+'</span>'}}
 function P(e,k,v){e.style.setProperty(k,v,"important")}
 function colorize(){var b=document.querySelector("#scrList .hdr .zd-ic");if(!b)return;
-P(b,"background","linear-gradient(135deg,#06b6d4,#2563eb)");P(b,"color","#fff");P(b,"opacity","1");P(b,"filter","none");
+P(b,"background","none");P(b,"color","#fff");P(b,"opacity","1");P(b,"filter","none");
 var s=b.querySelector("svg");if(!s)return;
 P(s,"width","22px");P(s,"height","22px");P(s,"color","#fff");P(s,"opacity","1");
 [].forEach.call(s.querySelectorAll("*"),function(n){P(n,"opacity","1");P(n,"stroke","#fff");P(n,"fill",n.tagName==="path"?"#fff":"none")})}
