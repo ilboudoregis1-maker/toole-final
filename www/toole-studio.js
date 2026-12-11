@@ -1,9 +1,11 @@
-/* Studio Pro : caméra type Snapchat, effets vectoriels, texte et musique enregistrés avec l'image */
+/* Studio Pro : caméra type Snapchat ; les effets sont sauvegardés pour être modifiables dans le montage */
 (function(){
 if(window.__snap)return;window.__snap=1;
 var comp=null,cx=null,items=[],raf=0,actx=null,mixDst=null,musicFile=null,curA=null,W0=540;
+var events=[],evStart=0,recOn=false;
 var SHAPES=["heart","star","spark","ring","burst"];
 var TXT=["Je suis là","Trop bien","Abonne-toi","TÕÕLé"];
+var EMO={heart:"♥",star:"★",spark:"✦",ring:"◎",burst:"✸"};
 var IC={
  fx:'<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
  txt:'<path d="M5 6V4h14v2M12 4v16M8.5 20h7"/>',
@@ -41,8 +43,9 @@ function loop(){
       cx.restore()})}
   raf=requestAnimationFrame(loop)}
 function add(kind,t,rel,col){
-  var W=comp?comp.width:W0,size=Math.round(W*rel);
-  items.push({kind:kind,t:t,size:size,col:col||"#00e5ff",x:.2+Math.random()*.6,y:.3+Math.random()*.4,r:(Math.random()-.5)*.5,t0:performance.now(),life:6000})}
+  var W=comp?comp.width:W0,size=Math.round(W*rel),x=.2+Math.random()*.6,y=.3+Math.random()*.4,r=(Math.random()-.5)*.5;
+  items.push({kind:kind,t:t,size:size,col:col||"#00e5ff",x:x,y:y,r:r,t0:performance.now(),life:6000});
+  if(recOn)events.push({kind:kind,txt:kind==="text"?t:(EMO[t]||"✦"),x:x,y:y,c:"#ffffff",t:(performance.now()-evStart)/1000,dur:6})}
 function note(t){
   var d=document.createElement("div");d.textContent=t;
   d.style.cssText="position:absolute;left:50%;top:30%;transform:translateX(-50%);background:rgba(5,11,24,.8);color:#7fe3ff;padding:10px 16px;border:1px solid #00e5ff;border-radius:14px;font:600 14px sans-serif;z-index:9;pointer-events:none";
@@ -52,23 +55,26 @@ function startMusic(){
   try{
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
-    if(curA){curA.pause()}
+    if(curA)curA.pause();
     curA=new Audio(URL.createObjectURL(musicFile));curA.loop=true;
     var n=actx.createMediaElementSource(curA);n.connect(mixDst);n.connect(actx.destination);
     curA.play().catch(function(){});
   }catch(e){}}
 window.snapRecStream=function(stream){
   try{
-    var s=ensure();if(!s||!comp||!comp.captureStream)return stream;
+    var s=ensure();if(!s||!comp)return stream;
     if(!raf)loop();
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
     startMusic();
     try{actx.createMediaStreamSource(stream).connect(mixDst)}catch(e){}
-    var out=comp.captureStream(30);
+    events=[];window.snapEvents=events;evStart=performance.now();recOn=true;
+    var out=new MediaStream(),vt=stream.getVideoTracks()[0];
+    if(vt)out.addTrack(vt);
     mixDst.stream.getAudioTracks().forEach(function(t){out.addTrack(t)});
     return out
   }catch(e){return stream}};
+window.snapStop=function(){recOn=false;return events.slice()};
 function buildTray(){
   var cam=document.querySelector("#tzCam");if(!cam||document.getElementById("snapTray"))return;
   var tray=document.createElement("div");tray.id="snapTray";
@@ -226,7 +232,7 @@ function openCam(){
     chunks=[];mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
     mr.onstop=function(){var dur=(Date.now()-t0)/1000;if(cancelled)return;
       if(dur<1){toast("Trop court : maintiens plus longtemps");o.classList.remove("rc");return}
-      var bl=new Blob(chunks,{type:"video/webm"});bl.__dur=dur;close();goPublish(bl)};
+      var bl=new Blob(chunks,{type:"video/webm"});bl.__snap=window.snapStop?window.snapStop():[];bl.__dur=dur;close();goPublish(bl)};
     mr.start(400);t0=Date.now();recording=true;o.classList.add("rc");tick()}
   function tick(){if(!recording)return;if(mr&&mr.state!=="paused")pb.textContent="Pause";var s=((mr&&mr.state==="paused"?pa:Date.now())-t0)/1000;o.querySelector(".rec").style.setProperty("--p",Math.min(100,s/maxS*100));tm.textContent=mm(s)+" / "+mm(maxS);if(s>=maxS)return stopRec();requestAnimationFrame(tick)}
   function stopRec(){if(!recording)return;recording=false;try{mr.stop()}catch(e){}}
