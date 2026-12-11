@@ -85,9 +85,9 @@ function startMusic(){
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
     if(curA)curA.pause();
-    curA=new Audio(URL.createObjectURL(musicFile));curA.loop=true;if(actx.state==='suspended')actx.resume();window.__musicStream=(curA.captureStream?curA.captureStream():null);if(window.__musicStream){try{actx.createMediaStreamSource(window.__musicStream).connect(mixDst)}catch(e){}}
-    var n=actx.createMediaElementSource(curA);
-    curA.play().catch(function(){});
+    curA=new Audio(URL.createObjectURL(musicFile));curA.loop=true;if(actx.state==='suspended')actx.resume();
+    var n=actx.createMediaElementSource(curA);n.connect(mixDst);n.connect(actx.destination);
+    curA.play().catch(function(){if(window.toast)toast('Musique indisponible sur cet appareil')});
   }catch(e){}}
 window.snapRecStream=function(stream){
   try{
@@ -106,7 +106,10 @@ window.snapRecStream=function(stream){
     mixDst.stream.getAudioTracks().forEach(function(t){out.addTrack(t)});
     return out
   }catch(e){return stream}};
-window.snapStop=function(){recOn=false;window.snapLastEvents=events.slice();return events.slice()};
+window.snapMusicStop=function(){if(curA)curA.pause()};
+window.snapMusicPause=window.snapMusicStop;
+window.snapMusicResume=function(){if(curA)curA.play().catch(function(){})};
+window.snapStop=function(){window.snapMusicStop();recOn=false;window.snapLastEvents=events.slice();return events.slice()};
 function buildTray(){
   var cam=document.querySelector("#tzCam");if(!cam||document.getElementById("snapTray"))return;
   var tray=document.createElement("div");tray.id="snapTray";
@@ -238,7 +241,7 @@ function openCam(){
   var bot=E("div","bot"),gal=E("button","sd"),gi=E("i","","🖼️");gal.appendChild(gi);gal.appendChild(E("span","","Galerie"));
   var rec=E("div","rec"),rb=E("button");rec.appendChild(rb);
   var tmr=E("button","sd"),ti=E("i","","⏱");tmr.appendChild(ti);var tl=E("span","","Minuteur");tmr.appendChild(tl);
-  bot.appendChild(gal);bot.appendChild(rec);bot.appendChild(tmr);var pa=0,pb=E("button","tp-pause","Pause");o.appendChild(pb);pb.onclick=function(){if(!mr)return;if(mr.state==="recording"){mr.pause();pa=Date.now();pb.textContent="Reprendre"}else if(mr.state==="paused"){t0+=Date.now()-pa;mr.resume();pb.textContent="Pause"}};
+  bot.appendChild(gal);bot.appendChild(rec);bot.appendChild(tmr);var pa=0,pb=E("button","tp-pause","Pause");o.appendChild(pb);pb.onclick=function(){if(!mr)return;if(mr.state==="recording"){mr.pause();window.snapMusicPause();pa=Date.now();pb.textContent="Reprendre"}else if(mr.state==="paused"){t0+=Date.now()-pa;(mr.resume(),window.snapMusicResume());pb.textContent="Pause"}};
   [cv,top,tm,cd,ms,bot].forEach(function(n){o.appendChild(n)});D.body.appendChild(o);
   var face="user",stream=null,mr=null,chunks=[],t0=0,recording=false,delay=0,cancelled=false,cdT=0;
   function stopStream(){if(stream){stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}stream=null;cv.srcObject=null}
@@ -250,7 +253,7 @@ function openCam(){
     .then(function(s){if(cancelled){s.getTracks().forEach(function(t){t.stop()});return}stream=s;cv.srcObject=s;cv.style.transform=face==="user"?"scaleX(-1)":"none";var p=cv.play();if(p&&p.catch)p.catch(function(){})})
     .catch(function(){ms.textContent="Autorise la caméra et le micro pour filmer.\nTu peux aussi choisir une vidéo dans la Galerie."});
   }
-  function close(){cancelled=true;clearTimeout(cdT);recording=false;try{if(mr&&mr.state!=="inactive"){mr.ondataavailable=null;mr.onstop=null;mr.stop()}}catch(e){}stopStream();o.remove()}
+  function close(){cancelled=true;window.snapMusicStop();clearTimeout(cdT);recording=false;try{if(mr&&mr.state!=="inactive"){mr.ondataavailable=null;mr.onstop=null;mr.stop()}}catch(e){}stopStream();o.remove()}
   x.onclick=close;
   fp.onclick=function(){if(recording)return;face=face==="user"?"environment":"user";start()};
   tmr.onclick=function(){if(recording)return;delay=delay===0?3:delay===3?10:0;tl.textContent="Minuteur";tmr.dataset.ic="Minuteur";tl.textContent=delay?delay+" s":"Minuteur"};
