@@ -32,3 +32,6 @@
 #nvhd input::-webkit-search-cancel-button{display:none}
 #nvhd .r2 .cl{display:none;font-size:16px;color:#6a7fa5;padding:0 4px}
 #nvhd .no{display:none;padding:10px 4px 0;color:#6a7fa5;font:600 13px sans-serif;text-align:center}
+
+/* nv-photo-entiere */
+#nvx .card .pi{aspect-ratio:auto!important;width:100%;height:auto!important;max-height:78vh;object-fit:contain!important;background:#eef4ff}
