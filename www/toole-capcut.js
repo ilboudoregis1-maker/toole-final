@@ -247,7 +247,7 @@ if(MUS)cur=MUS.file?TRK.length+1:1+TRK.map(function(t){return t.id}).indexOf(MUS
 sub(nm,cur,function(i){
 if(i===0){MUS=null;mtMusStop();toast("Musique retirée",1500);again();return}
 if(i<=TRK.length){MUS={id:TRK[i-1].id,n:TRK[i-1].n,tr:TRK[i-1]};toast("♫ "+MUS.n,1500);pause();play();again();return}
-if(i===TRK.length+1){mtPickAudio(function(f){MUS={id:"file",n:(f.name||"Ma musique").replace(/\.[^.]+$/,""),file:f,url:window.URL.createObjectURL(f)};toast("♫ "+MUS.n,1500);pause();play();again()});return}
+if(i===TRK.length+1){mtPickAudio(function(f){MUS={id:"file",n:(f.name||"Ma musique").replace(/\.[^.]+$/,""),file:f,url:window.URL.createObjectURL(f)};toast("♫ "+MUS.n+" · appuie sur ▶",2500);pause();again()});return}
 MVOL=Math.max(0,Math.min(1.5,MVOL+(i===TRK.length+2?-.15:.15)));if(mg2)mg2.gain.value=MVOL;toast("Volume musique "+Math.round(MVOL*100)+" %",1200)})}
 var S={clips:[],texts:[],tts:[],sel:0,t:0,playing:false,fit:"fit",ex:false,ts:-1,tool:"",lim:30,done:null,onend:null,msg:"",busy:0,cancel:0};
 var V=D.createElement("video");V.playsInline=true;V.setAttribute("playsinline","");V.preload="auto";V.dataset.tcp="1";V.className="vh";

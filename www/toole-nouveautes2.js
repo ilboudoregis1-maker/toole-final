@@ -66,9 +66,9 @@ function song(id){var p=POSTS.filter(function(x){return x.id===id})[0];if(!p||!p
 if(NOW===id){if(a.paused)playIt(a);else a.pause();return}
 try{[].forEach.call(document.querySelectorAll("video"),function(v){try{v.pause()}catch(e){}})}catch(e){}
 NOW=id;a.src=p.lien;playIt(a);mark()}
-function songRow(p){return'<div class="sg" data-a="song" data-id="'+p.id+'">'+(p.image?imgTag(p.image,"cv"):'<div class="cv"></div>')+'<div class="tx"><b>'+esc(p.titre)+'</b><small>'+esc(p.auteur_nom||"TÕÕLé")+' · '+ago(p.created_at)+'</small><div class="sp"><i></i></div></div><button class="pb" type="button" data-a="song" data-id="'+p.id+'">'+ic("play",22,true)+'</button></div>'}
+function songRow(p){return'<div class="sg" data-a="song" data-id="'+p.id+'">'+(p.image?imgTag(p.image,"cv"):'<div class="cv">Tõ</div>')+'<div class="tx"><b>'+esc(p.titre)+'</b><small>'+esc(p.auteur_nom||"TÕÕLé")+' · '+ago(p.created_at)+'</small><div class="sp"><i></i></div></div><button class="pb" type="button" data-a="song" data-id="'+p.id+'">'+ic("play",22,true)+'</button></div>'}
 function postCard(p){var l=LC[p.id]||0,c=CC[p.id]||0;
-return'<div class="card" data-id="'+p.id+'"><div class="ch"><div class="lg">T</div><div><b>'+esc(p.auteur_nom||"TÕÕLé")+'</b><small>'+ago(p.created_at)+'</small></div>'+(p.rubrique?'<span class="rb">'+esc(p.rubrique)+'</span>':'')+'</div>'
+return'<div class="card" data-id="'+p.id+'"><div class="ch"><div class="lg">Tõ</div><div><b>'+esc(p.auteur_nom||"TÕÕLé")+'</b><small>'+ago(p.created_at)+'</small></div>'+(p.rubrique?'<span class="rb">'+esc(p.rubrique)+'</span>':'')+'</div>'
 +'<div class="ct"><h3>'+esc(p.titre)+'</h3>'+(p.texte?'<p>'+esc(p.texte)+'</p>':'')+'</div>'+(p.image?imgTag(p.image,"pi"):'')
 +'<div class="ac"><button data-a="like" class="'+(LM[p.id]?"on":"")+'">'+ic("heart",20,LM[p.id])+'<span>'+l+'</span></button><button data-a="cm">'+ic("msg",20)+'<span>'+c+'</span></button></div></div>'}
 function draw(){if(!ROOT||!ROOT.isConnected)return;var keep=ROOT.scrollTop,h='';
