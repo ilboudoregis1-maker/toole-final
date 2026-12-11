@@ -101,7 +101,7 @@ window.snapRecStream=function(stream){
     var out=new MediaStream(),vt=stream.getVideoTracks()[0];
     if(vt)out.addTrack(vt);
     mixDst.stream.getAudioTracks().forEach(function(t){out.addTrack(t)});
-    return out
+    return stream
   }catch(e){return stream}};
 window.snapStop=function(){recOn=false;window.snapLastEvents=events.slice();return events.slice()};
 function buildTray(){
