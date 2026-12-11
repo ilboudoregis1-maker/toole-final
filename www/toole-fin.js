@@ -83,7 +83,7 @@
       await P.Share.share({ title: name, url: w.uri, dialogTitle: "Enregistrer la vidéo" });
     } else { var a = document.createElement("a"); a.href = window.URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   }
-  async function download(path, who) {
+  async function run(srcFn, who) {
     if (busy) return; busy = true;
     var ctl = { off: false, cancel: function () { ctl.off = true; } };
     var o = E("div", "position:fixed;inset:0;z-index:100070;background:rgba(5,10,25,.9);color:#fff;font:700 15px sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:30px;text-align:center");
@@ -92,13 +92,15 @@
     c.onclick = function () { ctl.cancel(); o.remove(); };
     document.querySelectorAll("#tvScr video").forEach(function (v) { v.pause(); });
     try {
-      var src = await get(path); if (ctl.off) return;
+      var src = await srcFn(); if (ctl.off) return;
       var out = await build(src, who, function (p) { var n = Math.min(100, Math.round(p * 100)); f.style.width = n + "%"; t.textContent = "Préparation… " + n + " % · garde l'écran allumé"; }, ctl);
       o.remove(); await save(out);
     } catch (e) {
       o.remove(); if (!/abort|cancel|dismiss/i.test(String(e && (e.message || e)))) say("Téléchargement impossible : " + ((e && e.message) || e));
     } finally { busy = false; }
   }
+  function download(path, who) { return run(function () { return get(path); }, who); }
+  window.__tfinBlob = function (bl, who) { return run(function () { return Promise.resolve(bl); }, who || ""); };
   setInterval(function () {
     document.querySelectorAll("#tvScr .tvi").forEach(function (it) {
       var rail = it.querySelector(".tvr"); if (!rail || !it.__p || rail.querySelector(".tfin")) return;
@@ -108,3 +110,5 @@
     });
   }, 700);
 })();
+
+/*fin-obl*/
