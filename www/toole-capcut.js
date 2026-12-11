@@ -1,3 +1,49 @@
+/* Studio Pro : filtres d'export en WebGL (remplace ctx.filter, plus rapide) */
+(function(){
+var cv=document.createElement("canvas"),gl=null;
+try{gl=cv.getContext("webgl",{premultipliedAlpha:false,preserveDrawingBuffer:true})}catch(e){}
+if(!gl){window.glFx=null;return}
+function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);return s}
+var pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,1.-(p.y*.5+.5));gl_Position=vec4(p,0.,1.);}"));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,"precision mediump float;varying vec2 u;uniform sampler2D t;uniform mat4 M;void main(){vec4 c=texture2D(t,u);vec4 o=M*vec4(c.rgb,1.);gl_FragColor=vec4(clamp(o.rgb,0.,1.),c.a);}"));
+gl.linkProgram(pr);gl.useProgram(pr);
+var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+var loc=gl.getAttribLocation(pr,"p");gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+var tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+var uM=gl.getUniformLocation(pr,"M");
+function I(){return [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]}
+function mul(a,b){var o=[];for(var r=0;r<4;r++)for(var c=0;c<4;c++){var s=0;for(var k=0;k<4;k++)s+=a[r*4+k]*b[k*4+c];o[r*4+c]=s}return o}
+function mix(m3,a){var r=I();for(var i=0;i<3;i++)for(var j=0;j<3;j++){var id=i===j?1:0;r[i*4+j]=id*(1-a)+m3[i*3+j]*a}return r}
+function tok(n,a){
+  var k,cs,sn,t;
+  if(n==="brightness")return [a,0,0,0, 0,a,0,0, 0,0,a,0, 0,0,0,1];
+  if(n==="contrast"){t=.5-.5*a;return [a,0,0,t, 0,a,0,t, 0,0,a,t, 0,0,0,1]}
+  if(n==="grayscale")return mix([.2126,.7152,.0722,.2126,.7152,.0722,.2126,.7152,.0722],Math.min(1,a));
+  if(n==="sepia")return mix([.393,.769,.189,.349,.686,.168,.272,.534,.131],Math.min(1,a));
+  if(n==="saturate")return [.213+.787*a,.715-.715*a,.072-.072*a,0, .213-.213*a,.715+.285*a,.072-.072*a,0, .213-.213*a,.715-.715*a,.072+.928*a,0, 0,0,0,1];
+  if(n==="hue-rotate"){k=a*Math.PI/180;cs=Math.cos(k);sn=Math.sin(k);return [
+    .213+cs*.787-sn*.213, .715-cs*.715-sn*.715, .072-cs*.072+sn*.928, 0,
+    .213-cs*.213+sn*.143, .715+cs*.285+sn*.140, .072-cs*.072-sn*.283, 0,
+    .213-cs*.213-sn*.787, .715-cs*.715+sn*.715, .072+cs*.928+sn*.072, 0, 0,0,0,1]}
+  return I();
+}
+function matOf(fl){var M=I(),re=/([a-z-]+)\(\s*([-\d.]+)/g,m;
+  while((m=re.exec(fl))){M=mul(tok(m[1],parseFloat(m[2])),M)}return M}
+function fx(src,fl){
+  var w=src.width,h=src.height;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  gl.viewport(0,0,w,h);gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+  var m=matOf(fl),col=new Float32Array(16);
+  for(var r=0;r<4;r++)for(var c=0;c<4;c++)col[c*4+r]=m[r*4+c];
+  gl.uniformMatrix4fv(uM,false,col);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  return cv;
+}
+window.glFx=fx;
+})();
 /* TÕÕLé — Studio Pro : montage multi-clips (v2)
    v2 : chargement vidéo robuste (plus d'écran noir), vignettes, Annuler, Dupliquer,
         export annulable avec progression, en-tête corrigé, repli propre si vidéo illisible. */
@@ -267,7 +313,7 @@ function setVol(c){if(gain)gain.gain.value=c.vol;else V.volume=Math.min(1,c.vol)
 function setRes(w,h){RW=w;RH=h;CV.width=w;CV.height=h;if(BGC){BGC.width=w;BGC.height=h}bgT=0}
 function draw(){if(!X)return;var c=S.clips[cur],fl=c?mtFlt(c):"none";
 /* aperçu : filtre appliqué par le CSS (GPU) ; export : filtre dans le canvas */
-if(S.ex){X.filter=fl;CV.style.filter="";CV.__f=""}else{X.filter="none";var cf=fl==="none"?"":fl;if(CV.__f!==cf){CV.__f=cf;CV.style.filter=cf}}
+if(S.ex){X.filter=window.glFx?"none":fl;CV.style.filter="";CV.__f=""}else{X.filter="none";var cf=fl==="none"?"":fl;if(CV.__f!==cf){CV.__f=cf;CV.style.filter=cf}}
 var _mt=c?mtB(c):false;if(c&&V.videoWidth){var vw=V.videoWidth,vh=V.videoHeight;
 if(S.fit==="fit"){var now=performance.now();
 if(!bgT||now-bgT>(S.ex?120:300)){bgT=now;var s0=Math.max(BC.width/vw,BC.height/vh);BX.drawImage(V,(BC.width-vw*s0)/2,(BC.height-vh*s0)/2,vw*s0,vh*s0);
@@ -278,7 +324,7 @@ if(dy>.5){X.drawImage(BGC,0,0,RW,dy,0,0,RW,dy);X.drawImage(BGC,0,dy+dh,RW,RH-dy-
 X.drawImage(V,dx,dy,dw,dh)}
 else{var s2=Math.max(RW/vw,RH/vh);X.drawImage(V,(RW-vw*s2)/2,(RH-vh*s2)/2,vw*s2,vh*s2)}}
 else{X.fillStyle="#000";X.fillRect(0,0,RW,RH)}
-if(c)mtE(c,_mt);X.filter="none";var k=RW/W;
+if(c)mtE(c,_mt);X.filter="none";if(S.ex&&window.glFx&&fl!=="none"){var gfx=window.glFx(CV,fl);X.clearRect(0,0,RW,RH);X.drawImage(gfx,0,0,RW,RH)}var k=RW/W;
 mtTx(k)}
 function goto(t){var T=total();S.t=Math.max(0,Math.min(t,Math.max(0,T-.001)));var q=locate(S.t);if(!q)return;
 var c=S.clips[q.i],pos=c.in+q.off*c.sp;V.defaultPlaybackRate=c.sp;setVol(c);
