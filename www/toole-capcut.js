@@ -354,7 +354,7 @@ async function tpSousTitres(){if(!S.clips.length){toast("Ajoute d'abord une vid�
    (r.chunks||[]).forEach(function(k){var txt=k.text.trim();if(!txt)return;var a=k.timestamp[0],b=k.timestamp[1]==null?dur:k.timestamp[1];
     S.texts.push({t:txt,a:startOf(i)+a/c.sp,b:startOf(i)+Math.max(a+.5,b)/c.sp,p:.86,x:.5,s:34,c:"#ffffff",st:1});n++})}
   S.ts=S.texts.length-1;layout();draw();toast(n?n+" sous-titres ajoutés ✓":"Aucune parole détectée",3500)
- }catch(e){toast("Sous-titres impossibles : "+((e&&e.message)||e),6000)}}
+ }catch(e){toast("Sous-titres impossibles : "+((e&&e.message)||e)+" | "+String((e&&e.stack)||"").split("\n").slice(0,4).join(" ← ").slice(0,380),20000)}}
 function tpGestes(){var pts={},o=null,dep=null;CV.style.touchAction="none";
 function pos(e){var r=CV.getBoundingClientRect(),s=Math.min(r.width/CV.width,r.height/CV.height);return{x:(e.clientX-r.left-(r.width-CV.width*s)/2)/s,y:(e.clientY-r.top-(r.height-CV.height*s)/2)/s}}
 function touche(p){var k=RW/W;for(var i=S.texts.length-1;i>=0;i--){var q=S.texts[i];if(S.t<q.a||S.t>q.b)continue;var sz=q.s*k,cx=(q.x==null?.5:q.x)*RW,cy=q.p*RH-(q.sk||q.fx?0:sz*.35),hw=q.sk?sz*.8:Math.min(RW*.48,Math.max(sz,(q.t||"").length*sz*.3)),hh=q.sk?sz*.8:sz*.9;if(Math.abs(p.x-cx)<hw+10&&Math.abs(p.y-cy)<hh+10)return i}return -1}
