@@ -19,7 +19,7 @@
     x.globalAlpha = e; x.scale(0.7 + 0.3 * e, 0.7 + 0.3 * e);
     x.fillStyle = "#fff"; x.font = "900 " + (u * 0.18) + "px sans-serif"; x.fillText("TÕÕLé", 0, 0);
     x.globalAlpha = Math.max(0, Math.min(1, (t - 0.5) * 2));
-    x.font = "600 " + (u * 0.042) + "px sans-serif"; x.fillText("La messagerie pensée pour le Burkina Faso", 0, u * 0.11);
+    x.font = "600 " + (u * 0.042) + "px sans-serif"; x.fillText("toujours plus proche de vous !", 0, u * 0.11);
     x.fillStyle = "#9fe8ff"; x.font = "800 " + (u * 0.055) + "px sans-serif"; x.fillText(who, 0, u * 0.23);
     x.restore();
   }
