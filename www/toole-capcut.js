@@ -562,7 +562,7 @@ function emo(x,t,ch,n,sp){x.textAlign="center";x.textBaseline="middle";for(var i
 function frame(x,v,t){var vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return false;
 var rot=st.r,sw=rot%180?vh:vw,sh=rot%180?vw:vh,z=st.z,e=st.e,i,T,tx,gr;
 if(e===10)z*=1+.07*Math.abs(Math.sin(t*Math.PI*1.7));else if(e===11)z*=1+.06*Math.exp(-((t*2)%1)*7);
-var large=sw/sh>.62,s=(large?Math.min(CW/sw,CH/sh):Math.max(CW/sw,CH/sh))*z;
+var large=false,s=(large?Math.min(CW/sw,CH/sh):Math.max(CW/sw,CH/sh))*z;
 x.fillStyle="#000";x.fillRect(0,0,CW,CH);
 if(large){var f=Math.max(CW/sw,CH/sh)*1.1;x.save();x.filter="blur(18px) brightness(.6)";x.translate(CW/2,CH/2);x.rotate(rot*Math.PI/180);x.scale(f,f);x.drawImage(v,-vw/2,-vh/2);x.restore()}
 x.save();x.filter=FL[st.f][1]||"none";x.translate(CW/2,CH/2);x.rotate(rot*Math.PI/180);x.scale(s,s);x.drawImage(v,-vw/2,-vh/2);x.restore();x.filter="none";
@@ -599,7 +599,7 @@ md.getUserMedia=function(c){
 var cam=D.getElementById("tzCam");
 if(!(c&&c.video)||!cam)return orig(c);
 var face=c.video&&c.video.facingMode;if(face&&typeof face==="object")face=face.ideal||face.exact;face=face||"user";
-var nc={audio:c.audio,video:{facingMode:face,aspectRatio:{ideal:9/16},width:{ideal:720},height:{ideal:1280},frameRate:{ideal:30}}};
+var nc={audio:c.audio,video:{facingMode:face,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}};
 return orig(nc).catch(function(){return orig(c)}).then(function(s){return wrap(s,face)})};
 /* interface */
 function mini(m){var c=D.getElementById("tzCam");if(!c)return;var d=D.createElement("div");d.textContent=m;d.style.cssText="position:absolute;left:16px;right:16px;top:30%;z-index:6;padding:10px;border-radius:14px;background:rgba(15,23,42,.9);color:#fff;font:600 14px sans-serif;text-align:center;pointer-events:none";c.appendChild(d);setTimeout(function(){d.remove()},2200)}
