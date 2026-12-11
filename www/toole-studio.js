@@ -29,7 +29,7 @@ var css=[
 /* éditeur */
 "#tzEd .sw{flex:1;min-height:0;display:grid;place-items:center;background:#000;position:relative}",
 "#tzEd .stage{position:relative;overflow:hidden;background:#000;touch-action:none}",
-"#tzEd .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}",
+"#tzEd .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}",
 "#tzEd .ovl{position:absolute;inset:0}",
 "#tzEd .it{position:absolute;transform-origin:center;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap;line-height:1;cursor:grab}",
 "#tzEd .it.e{font-size:calc(var(--sw)*.16)}#tzEd .it.t{font-size:calc(var(--sw)*.07);font-weight:800;padding:.22em .45em;border-radius:.3em}",

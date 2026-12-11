@@ -360,7 +360,7 @@ async function tpSousTitres(){if(!S.clips.length){toast("Ajoute d'abord une vid�
  pause();var n=0;
  try{
   if(!tpAsr){if(!localStorage.tpAsrOk&&!(await tpAccord()))return;toast("Premier usage : téléchargement du modèle (Internet requis)…",8000);
-   ["ImageData","ImageBitmap","OffscreenCanvas","HTMLCanvasElement","HTMLImageElement"].forEach(function(k){if(typeof window[k]!=="function")window[k]=function(){}});var m=await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");m.env.allowLocalModels=false;
+   ["ImageData","ImageBitmap","OffscreenCanvas","HTMLCanvasElement","HTMLImageElement"].forEach(function(k){if(typeof window[k]!=="function")window[k]=function(){}});if(typeof SharedArrayBuffer==="undefined")window.SharedArrayBuffer=ArrayBuffer;var m=await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");m.env.allowLocalModels=false;if(m.env.backends&&m.env.backends.onnx)m.env.backends.onnx.wasm.numThreads=1;
    tpAsr=await m.pipeline("automatic-speech-recognition","Xenova/whisper-base");localStorage.tpAsrOk=1}
   toast("Écoute de la vidéo… patiente, l'écran peut se figer",8000);
   for(var i=0;i<S.clips.length;i++){var c=S.clips[i],ac=new AudioContext(),buf;

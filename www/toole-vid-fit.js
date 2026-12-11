@@ -13,7 +13,7 @@ function fit(v){var p=v.parentElement;if(!p||!p.clientHeight)return;
 geo(v);var g=v.__g,h=p.clientHeight-g.t-g.b;
 if(h>120)P(v,"height",h+"px");
 var land=v.videoWidth>v.videoHeight*1.05;
-var m=v.__m||(land?"contain":"cover");
+var m=v.__m||"cover";
 P(v,"object-fit",m);P(v,"background","#000");
 P(v,"transform",m==="contain"?"none":"scale(1.045)");
 if(v.__bt){v.__bt.style.top=(g.t+10)+"px";v.__bt.textContent=m==="contain"?"⤢":"⤡"}}

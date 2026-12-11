@@ -75,3 +75,8 @@ html body #tzEd .ac2{gap:12px!important;padding:12px 14px calc(env(safe-area-ins
 html body #tzEd .ac2 button{width:auto!important;height:60px!important;min-height:0!important;margin:0!important;padding:0 6px!important;border-radius:20px!important;font-size:16px!important;line-height:1.15!important}
 html body #tzEd .ac2 .go{background:linear-gradient(135deg,#00e5ff,#2f6fe0 70%,#7b5cff)!important;box-shadow:0 8px 24px rgba(47,111,224,.55)}
 html body #tzEd .ac2 .moi{background:rgba(0,229,255,.1)!important}
+
+/* Studio Pro : format portrait 9:16 */
+#tzEd .stage{aspect-ratio:9/16;height:100%;max-height:100%;width:auto;max-width:100%;margin:0 auto;border-radius:18px}
+#tzEd .stage video{object-fit:cover!important}
+#tzCam .cv{object-fit:cover!important;aspect-ratio:9/16;height:100%;width:auto;max-width:100%;margin:0 auto}
