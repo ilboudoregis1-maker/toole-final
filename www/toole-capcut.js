@@ -341,9 +341,9 @@ var tpAsr=null;
 async function tpSousTitres(){if(!S.clips.length){toast("Ajoute d'abord une vidéo");return}
  pause();var n=0;
  try{
-  if(!tpAsr){toast("Premier usage : téléchargement du modèle (Internet requis)…",8000);
+  if(!tpAsr){if(!localStorage.tpAsrOk&&!confirm("Les sous-titres automatiques demandent un téléchargement d'environ 100 Mo, une seule fois. Le Wi-Fi est conseillé. Continuer ?"))return;toast("Premier usage : téléchargement du modèle (Internet requis)…",8000);
    var m=await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");m.env.allowLocalModels=false;
-   tpAsr=await m.pipeline("automatic-speech-recognition","Xenova/whisper-base")}
+   tpAsr=await m.pipeline("automatic-speech-recognition","Xenova/whisper-base");localStorage.tpAsrOk=1}
   toast("Écoute de la vidéo… patiente, l'écran peut se figer",8000);
   for(var i=0;i<S.clips.length;i++){var c=S.clips[i],ac=new AudioContext(),buf;
    try{buf=await ac.decodeAudioData(await SRC[c.u].arrayBuffer())}catch(e){continue}finally{ac.close()}
