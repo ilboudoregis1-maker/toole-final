@@ -125,7 +125,7 @@ function buildTray(){
   bar.appendChild(btn(svg(IC.txt,"#7fe3ff",18)+"Texte",function(){fill(TXT,function(t){return btn(t,function(){addText(t)})})}));
   bar.appendChild(btn(svg(IC.mus,"#7fe3ff",18)+"Musique",function(){fi.click()}));
   bar.appendChild(btn(svg(IC.x,"#7fe3ff",18),function(){row.style.display="none"},"Fermer"));
-  tray.appendChild(row);tray.appendChild(bar);tray.appendChild(fi);cam.appendChild(tray)}
+  [].forEach.call(bar.children,function(b){if(b.textContent.indexOf("Effets")>-1)b.remove()});tray.appendChild(row);tray.appendChild(bar);tray.appendChild(fi);cam.appendChild(tray)}
 setInterval(buildTray,700);
 })();
 
