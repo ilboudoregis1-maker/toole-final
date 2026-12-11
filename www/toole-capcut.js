@@ -415,7 +415,7 @@ async function tpSousTitres(){if(!S.clips.length){toast("Ajoute d'abord une vid�
  pause();var n=0;
  try{
   if(!tpAsr){if(!localStorage.tpAsrOk&&!(await tpAccord()))return;toast("Premier usage : téléchargement du modèle (Internet requis)…",8000);
-   ["ImageData","ImageBitmap","OffscreenCanvas","HTMLCanvasElement","HTMLImageElement"].forEach(function(k){if(typeof window[k]!=="function")window[k]=function(){}});if(typeof SharedArrayBuffer==="undefined")window.SharedArrayBuffer=ArrayBuffer;var m=await import("https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2");m.env.allowLocalModels=false;if(m.env.backends&&m.env.backends.onnx)m.env.backends.onnx.wasm.numThreads=1;
+   ["ImageData","ImageBitmap","OffscreenCanvas","HTMLCanvasElement","HTMLImageElement"].forEach(function(k){if(typeof window[k]!=="function")window[k]=function(){}});if(typeof SharedArrayBuffer==="undefined")window.SharedArrayBuffer=ArrayBuffer;var m=await Promise.reject(new Error("indisponible"));m.env.allowLocalModels=false;if(m.env.backends&&m.env.backends.onnx)m.env.backends.onnx.wasm.numThreads=1;
    tpAsr=await m.pipeline("automatic-speech-recognition","Xenova/whisper-base");localStorage.tpAsrOk=1}
   toast("Écoute de la vidéo… patiente, l'écran peut se figer",8000);
   for(var i=0;i<S.clips.length;i++){var c=S.clips[i],ac=new AudioContext(),buf;
@@ -427,7 +427,7 @@ async function tpSousTitres(){if(!S.clips.length){toast("Ajoute d'abord une vid�
    (r.chunks||[]).forEach(function(k){var txt=k.text.trim();if(!txt)return;var a=k.timestamp[0],b=k.timestamp[1]==null?dur:k.timestamp[1];
     S.texts.push({t:txt,a:startOf(i)+a/c.sp,b:startOf(i)+Math.max(a+.5,b)/c.sp,p:.86,x:.5,s:34,c:"#ffffff",st:1});n++})}
   S.ts=S.texts.length-1;layout();draw();toast(n?n+" sous-titres ajoutés ✓":"Aucune parole détectée",3500)
- }catch(e){toast("Sous-titres impossibles : "+((e&&e.message)||e)+" | manque : "+["Float16Array","BigInt64Array","SharedArrayBuffer","OffscreenCanvas","ImageData","ReadableStream","caches","structuredClone"].filter(function(k){return typeof window[k]==="undefined"}).join(",")+" | "+((navigator.userAgent.match(/Chrome\/[\d.]+/)||[""])[0])+" | "+String((e&&e.stack)||"").split("\n").slice(1,4).map(function(x){return x.trim().slice(-60)}).join(" ← "),25000)}}
+ }catch(e){toast("Sous-titres indisponibles pour l'instant. "+((e&&e.message)||e)+" | manque : "+["Float16Array","BigInt64Array","SharedArrayBuffer","OffscreenCanvas","ImageData","ReadableStream","caches","structuredClone"].filter(function(k){return typeof window[k]==="undefined"}).join(",")+" | "+((navigator.userAgent.match(/Chrome\/[\d.]+/)||[""])[0])+" | "+String((e&&e.stack)||"").split("\n").slice(1,4).map(function(x){return x.trim().slice(-60)}).join(" ← "),25000)}}
 function tpGestes(){var pts={},o=null,dep=null;CV.style.touchAction="none";
 function pos(e){var r=CV.getBoundingClientRect(),s=Math.min(r.width/CV.width,r.height/CV.height);return{x:(e.clientX-r.left-(r.width-CV.width*s)/2)/s,y:(e.clientY-r.top-(r.height-CV.height*s)/2)/s}}
 function touche(p){var k=RW/W;for(var i=S.texts.length-1;i>=0;i--){var q=S.texts[i];if(S.t<q.a||S.t>q.b)continue;var sz=q.s*k,cx=(q.x==null?.5:q.x)*RW,cy=q.p*RH-(q.sk||q.fx?0:sz*.35),hw=q.sk?sz*.8:Math.min(RW*.48,Math.max(sz,(q.t||"").length*sz*.3)),hh=q.sk?sz*.8:sz*.9;if(Math.abs(p.x-cx)<hw+10&&Math.abs(p.y-cy)<hh+10)return i}return -1}
