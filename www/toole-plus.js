@@ -29,7 +29,7 @@ function ouvrir(o){
   }catch(e){return false}
   return true}
 var but=null;try{but=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!but||but.s==="scrList"||but.u!==uid()){pret=true}
+if(true||!but||but.s==="scrList"||but.u!==uid()){pret=true}
 else{
   D.addEventListener("pointerdown",function(){touche=true},{capture:true,once:true});
   var t0=Date.now(),ouvert=0,iv=setInterval(function(){

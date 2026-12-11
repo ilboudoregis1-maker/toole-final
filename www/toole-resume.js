@@ -9,7 +9,7 @@
       return o.apply(this,arguments);
     };
   }
-  function restore(){
+  function restore(){return;
     if(started) return; started=true;
     var s; try{ s=JSON.parse(localStorage.getItem(KEY)||"null") }catch(e){}
     if(!s||!s.id||!localStorage.getItem("toole_session")) return;
