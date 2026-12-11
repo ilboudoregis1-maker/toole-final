@@ -104,14 +104,14 @@ function openCam(){
   var bot=E("div","bot"),gal=E("button","sd"),gi=E("i","","🖼️");gal.appendChild(gi);gal.appendChild(E("span","","Galerie"));
   var rec=E("div","rec"),rb=E("button");rec.appendChild(rb);
   var tmr=E("button","sd"),ti=E("i","","⏱");tmr.appendChild(ti);var tl=E("span","","Minuteur");tmr.appendChild(tl);
-  bot.appendChild(gal);bot.appendChild(rec);bot.appendChild(tmr);
+  bot.appendChild(gal);bot.appendChild(rec);bot.appendChild(tmr);var pa=0,pb=E("button","tp-pause","Pause");o.appendChild(pb);pb.onclick=function(){if(!mr)return;if(mr.state==="recording"){mr.pause();pa=Date.now();pb.textContent="Reprendre"}else if(mr.state==="paused"){t0+=Date.now()-pa;mr.resume();pb.textContent="Pause"}};
   [cv,top,tm,cd,ms,bot].forEach(function(n){o.appendChild(n)});D.body.appendChild(o);
   var face="user",stream=null,mr=null,chunks=[],t0=0,recording=false,delay=0,cancelled=false,cdT=0;
   function stopStream(){if(stream){stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}stream=null;cv.srcObject=null}
   function start(){
     stopStream();ms.textContent="";
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ms.textContent="Caméra indisponible ici.\nUtilise la Galerie.";return}
-    var vc={facingMode:face,width:{ideal:1080},height:{ideal:1920}};
+    var vc={facingMode:face,width:{ideal:1280},height:{ideal:960}};
     navigator.mediaDevices.getUserMedia({video:vc,audio:true}).catch(function(){return navigator.mediaDevices.getUserMedia({video:{facingMode:face}})})
     .then(function(s){if(cancelled){s.getTracks().forEach(function(t){t.stop()});return}stream=s;cv.srcObject=s;cv.style.transform=face==="user"?"scaleX(-1)":"none";var p=cv.play();if(p&&p.catch)p.catch(function(){})})
     .catch(function(){ms.textContent="Autorise la caméra et le micro pour filmer.\nTu peux aussi choisir une vidéo dans la Galerie."});
@@ -119,7 +119,7 @@ function openCam(){
   function close(){cancelled=true;clearTimeout(cdT);recording=false;try{if(mr&&mr.state!=="inactive"){mr.ondataavailable=null;mr.onstop=null;mr.stop()}}catch(e){}stopStream();o.remove()}
   x.onclick=close;
   fp.onclick=function(){if(recording)return;face=face==="user"?"environment":"user";start()};
-  tmr.onclick=function(){if(recording)return;delay=delay?0:3;tl.textContent=delay?"3 s":"Minuteur";ti.textContent=delay?"3":"⏱"};
+  tmr.onclick=function(){if(recording)return;delay=delay===0?3:delay===3?10:0;tl.textContent="Minuteur";tmr.dataset.ic="Minuteur";tl.textContent=delay?delay+" s":"Minuteur"};
   gal.onclick=function(){if(recording)return;close();goPublish(null)};
   function startRec(){
     if(!stream){toast("Caméra pas prête");return}
@@ -129,7 +129,7 @@ function openCam(){
       if(dur<1){toast("Trop court : maintiens plus longtemps");o.classList.remove("rc");return}
       var bl=new Blob(chunks,{type:"video/webm"});bl.__dur=dur;close();goPublish(bl)};
     mr.start(400);t0=Date.now();recording=true;o.classList.add("rc");tick()}
-  function tick(){if(!recording)return;var s=(Date.now()-t0)/1000;o.querySelector(".rec").style.setProperty("--p",Math.min(100,s/maxS*100));tm.textContent=mm(s)+" / "+mm(maxS);if(s>=maxS)return stopRec();requestAnimationFrame(tick)}
+  function tick(){if(!recording)return;if(mr&&mr.state!=="paused")pb.textContent="Pause";var s=((mr&&mr.state==="paused"?pa:Date.now())-t0)/1000;o.querySelector(".rec").style.setProperty("--p",Math.min(100,s/maxS*100));tm.textContent=mm(s)+" / "+mm(maxS);if(s>=maxS)return stopRec();requestAnimationFrame(tick)}
   function stopRec(){if(!recording)return;recording=false;try{mr.stop()}catch(e){}}
   rb.onclick=function(){
     if(recording)return stopRec();
