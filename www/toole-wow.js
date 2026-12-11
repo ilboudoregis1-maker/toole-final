@@ -232,9 +232,9 @@ var lastT=-1,lastEx=false,live=[];
 function stopAll(){live.forEach(function(s){try{s.stop()}catch(e){}});live=[]}
 function tick(S,actx,dest){var L=S.tts;if(!L||!L.length){return}var on=S.playing||S.ex;
   if(S.ex!==lastEx||S.t<lastT-.25){L.forEach(function(it){it._p=0});stopAll()}lastEx=S.ex;lastT=S.t;
-  if(!on){stopAll();return}
-  L.forEach(function(it){if(it._p||S.t<it.a||S.t>it.a+.6)return;it._p=1;
-    if(it.buf&&actx){try{var s=actx.createBufferSource(),g=actx.createGain();s.buffer=it.buf;g.gain.value=1;s.connect(g);if(dest)g.connect(dest);if(!S.ex)g.connect(actx.destination);s.start();live.push(s)}catch(e){}}
+  if(!on){L.forEach(function(it){it._p=0});stopAll();return}
+  L.forEach(function(it){var d=it.b!=null?it.b-it.a:(it.buf?it.buf.duration:.6);if(it._p||S.t<it.a||S.t>=it.a+d)return;it._p=1;
+    if(it.buf&&actx){try{var s=actx.createBufferSource(),g=actx.createGain();s.buffer=it.buf;g.gain.value=1;s.connect(g);if(dest)g.connect(dest);if(!S.ex)g.connect(actx.destination);s.start(0,(it.o||0)+(S.t-it.a),Math.max(.05,it.a+d-S.t));live.push(s)}catch(e){}}
     else if(!S.ex)speak(it.t,it.lang)})}
 
 window.TWOW={STL:STL,CATS:CATS,FXL:FXL,FXK:FXL.map(function(f){return f[0]}),FXN:FXL.map(function(f){return f[1]}),sticker:sticker,text:text,
