@@ -96,7 +96,7 @@ function openCam(){
   if(D.getElementById("tzCam"))return;
   var o=E("div");o.id="tzCam";
   var cv=E("video","cv");cv.muted=true;cv.setAttribute("playsinline","");cv.setAttribute("autoplay","");
-  var top=E("div","top"),x=E("button","tz-btn","✕"),len=E("div","len"),fp=E("button","tz-btn","🔄");
+  var top=E("div","top"),x=E("button","tz-btn","✕"),len=E("div","len"),fp=E("button","tz-btn","");fp.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"/></svg>';
   var Lm=Lmax(),opts=Lm>=60?[15,30,60]:[15,Lm];var maxS=opts[opts.length-1];
   opts.forEach(function(s){var b=E("button",s===maxS?"on":"",s+" s");b.onclick=function(){if(recording)return;maxS=s;len.querySelectorAll("button").forEach(function(y){y.className=""});b.className="on"};len.appendChild(b)});
   top.appendChild(x);top.appendChild(len);top.appendChild(fp);

@@ -562,7 +562,7 @@ function emo(x,t,ch,n,sp){x.textAlign="center";x.textBaseline="middle";for(var i
 function frame(x,v,t){var vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh)return false;
 var rot=st.r,sw=rot%180?vh:vw,sh=rot%180?vw:vh,z=st.z,e=st.e,i,T,tx,gr;
 if(e===10)z*=1+.07*Math.abs(Math.sin(t*Math.PI*1.7));else if(e===11)z*=1+.06*Math.exp(-((t*2)%1)*7);
-var large=false,s=(large?Math.min(CW/sw,CH/sh):Math.max(CW/sw,CH/sh))*z;
+var large=sw/sh>.62,s=(large?Math.min(CW/sw,CH/sh):Math.max(CW/sw,CH/sh))*z;
 x.fillStyle="#000";x.fillRect(0,0,CW,CH);
 if(large){var f=Math.max(CW/sw,CH/sh)*1.1;x.save();x.filter="blur(18px) brightness(.6)";x.translate(CW/2,CH/2);x.rotate(rot*Math.PI/180);x.scale(f,f);x.drawImage(v,-vw/2,-vh/2);x.restore()}
 x.save();x.filter=FL[st.f][1]||"none";x.translate(CW/2,CH/2);x.rotate(rot*Math.PI/180);x.scale(s,s);x.drawImage(v,-vw/2,-vh/2);x.restore();x.filter="none";
