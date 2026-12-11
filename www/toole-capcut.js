@@ -4,7 +4,7 @@ window.snapImport=function(ev){
       if(e.vk){S.texts.push({t:" ",vk:e.vk,a:e.t,b:e.t+(e.dur||6),x:e.x,p:e.y,s:34,c:"#ffffff",st:1,an:2})}
       else{S.texts.push({t:e.txt,a:e.t,b:e.t+(e.dur||6),p:e.y,x:e.x,s:34,c:"#ffffff",st:1,an:2})}
     });
-    if(ev.length){layout();draw();toast("Effets caméra importés : modifiables dans le montage",3500)}
+    layout();draw();toast("Effets caméra reçus : "+ev.length,3500)
   }catch(e){}};
 
 /* Studio Pro : filtres d'export en WebGL (remplace ctx.filter, plus rapide) */
@@ -306,7 +306,7 @@ if(!m.d){
   toast("Vidéo illisible : "+(log[log.length-1]||""),4500);ui();return}
 if(S.clips.length)snap();
 SRC[u]=f;S.clips.push({u:u,d:m.d,in:0,out:m.d,sp:1,vol:1,fl:0,th:m.th});L("clip ajouté, miniature="+(m.th?"oui":"non"));
-S.sel=S.clips.length-1;if(first&&f&&f.__snap&&window.snapImport)window.snapImport(f.__snap);layout();L("layout ok");rngs();L("rngs ok");goto(startOf(S.sel));L("goto ok");setTimeout(function(){if(PRE)PRE.style.display="none"},4000)}
+S.sel=S.clips.length-1;if(first&&window.snapImport)window.snapImport((f&&f.__snap)||window.snapLastEvents||[]);window.snapLastEvents=null;layout();L("layout ok");rngs();L("rngs ok");goto(startOf(S.sel));L("goto ok");setTimeout(function(){if(PRE)PRE.style.display="none"},4000)}
 
 /* ── audio ── */
 async function aud(){

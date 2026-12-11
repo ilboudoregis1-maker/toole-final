@@ -103,7 +103,7 @@ window.snapRecStream=function(stream){
     mixDst.stream.getAudioTracks().forEach(function(t){out.addTrack(t)});
     return out
   }catch(e){return stream}};
-window.snapStop=function(){recOn=false;return events.slice()};
+window.snapStop=function(){recOn=false;window.snapLastEvents=events.slice();return events.slice()};
 function buildTray(){
   var cam=document.querySelector("#tzCam");if(!cam||document.getElementById("snapTray"))return;
   var tray=document.createElement("div");tray.id="snapTray";
