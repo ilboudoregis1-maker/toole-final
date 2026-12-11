@@ -85,7 +85,7 @@ function startMusic(){
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
     if(curA)curA.pause();
-    curA=new Audio(URL.createObjectURL(musicFile));curA.loop=true;
+    curA=new Audio(URL.createObjectURL(musicFile));curA.loop=true;if(actx.state==='suspended')actx.resume();window.__musicStream=(curA.captureStream?curA.captureStream():null);if(window.__musicStream){try{actx.createMediaStreamSource(window.__musicStream).connect(mixDst)}catch(e){}}
     var n=actx.createMediaElementSource(curA);
     curA.play().catch(function(){});
   }catch(e){}}
