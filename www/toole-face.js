@@ -75,26 +75,44 @@ function frameLoop(){
     if(sel>=0&&last&&o.v&&o.v.videoWidth){
       draw1(o.c,Math.floor(sel/10),PAL[sel%10],last,o.v.videoWidth,o.v.videoHeight,o.W,o.H)}}
   requestAnimationFrame(frameLoop)}
-function btnCss(){return "border:1px solid rgba(0,229,255,.4);border-radius:12px;padding:6px 8px;background:rgba(5,11,24,.7);color:#7fe3ff;font:600 11px sans-serif;white-space:nowrap"}
+function thumbDraw(tc,tw,th,k,pal,L,v){
+  var vw=v.videoWidth,vh=v.videoHeight,large=vw/vh>.62,s=large?Math.min(tw/vw,th/vh):Math.max(tw/vw,th/vh);
+  var dw=vw*s,dh=vh*s;
+  tc.clearRect(0,0,tw,th);tc.drawImage(v,(tw-dw)/2,(th-dh)/2,dw,dh);
+  if(L)draw1(tc,k,pal,L,vw,vh,tw,th)}
 function panel(){
-  var cam=document.querySelector("#tzCam");if(!cam||document.getElementById("faceTray"))return;
-  var t=document.createElement("div");t.id="faceTray";
-  t.style.cssText="position:absolute;top:150px;left:8px;right:8px;z-index:7;display:flex;flex-direction:column;align-items:center;gap:8px";
-  var b=document.createElement("div");b.id="faceBadge";
-  b.style.cssText="background:rgba(5,11,24,.8);color:#7fe3ff;border:1px solid #00e5ff;border-radius:12px;padding:6px 12px;font:700 12px sans-serif;white-space:nowrap;pointer-events:none";
-  var tg=document.createElement("button");tg.textContent="✨ Filtres visage (100)";
-  tg.style.cssText="border:1px solid rgba(0,229,255,.5);border-radius:14px;padding:8px 14px;background:rgba(5,11,24,.75);color:#7fe3ff;font:700 13px sans-serif";
+  var cam=document.querySelector("#tzCam");if(!cam)return;
+  var tray=document.getElementById("snapTray");
+  if(tray&&tray.children[1]&&!document.getElementById("faceBtn")){
+    var bar=tray.children[1];
+    var fb=document.createElement("button");fb.id="faceBtn";fb.textContent="Filtres";
+    fb.style.cssText="border:1px solid rgba(0,229,255,.45);border-radius:14px;padding:8px 12px;background:rgba(5,11,24,.7);color:#7fe3ff;font:700 12px sans-serif;white-space:nowrap";
+    fb.onclick=function(e){e.stopPropagation();open=!open;var g=document.getElementById("faceGrid");if(g)g.style.display=open?"grid":"none"};
+    bar.insertBefore(fb,bar.children[bar.children.length-1]);
+  }
+  if(document.getElementById("faceGrid"))return;
   var g=document.createElement("div");g.id="faceGrid";
-  g.style.cssText="display:none;flex-wrap:wrap;gap:6px;justify-content:center;max-height:260px;overflow-y:auto;padding:8px;border-radius:16px;background:rgba(5,11,24,.82);border:1px solid rgba(0,229,255,.35);width:100%;box-sizing:border-box";
-  var none=document.createElement("button");none.textContent="Aucun";none.style.cssText=btnCss();
-  none.onclick=function(e){e.stopPropagation();sel=-1};g.appendChild(none);
+  g.style.cssText="display:none;grid-template-columns:repeat(4,1fr);gap:6px;position:absolute;left:8px;right:8px;bottom:200px;max-height:48vh;overflow-y:auto;padding:8px;border-radius:16px;background:rgba(5,11,24,.9);border:1px solid rgba(0,229,255,.35);z-index:8;box-sizing:border-box";
+  var none=document.createElement("button");none.textContent="Aucun";none.style.cssText=btnCss();none.onclick=function(e){e.stopPropagation();sel=-1};
+  g.appendChild(none);
   for(var i=0;i<100;i++){(function(i){
-    var x=document.createElement("button");
-    x.innerHTML='<span style="display:inline-block;width:10px;height:10px;border-radius:5px;background:'+PAL[i%10].a+';margin-right:5px"></span>'+KIND[Math.floor(i/10)]+' · '+PAL[i%10].n;
-    x.style.cssText=btnCss();
-    x.onclick=function(e){e.stopPropagation();sel=i};g.appendChild(x)})(i)}
-  tg.onclick=function(e){e.stopPropagation();open=!open;g.style.display=open?"flex":"none"};
-  t.appendChild(b);t.appendChild(tg);t.appendChild(g);cam.appendChild(t)}
+    var cell=document.createElement("div");cell.style.cssText="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer";
+    var cv=document.createElement("canvas");cv.width=96;cv.height=128;cv.dataset.i=i;
+    cv.style.cssText="width:100%;aspect-ratio:3/4;border-radius:10px;border:1px solid rgba(0,229,255,.3);background:#000";
+    var lab=document.createElement("div");lab.textContent=KIND[Math.floor(i/10)]+" · "+PAL[i%10].n;
+    lab.style.cssText="font:600 9px sans-serif;color:#7fe3ff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%";
+    cell.appendChild(cv);cell.appendChild(lab);
+    cell.onclick=function(e){e.stopPropagation();sel=i};
+    g.appendChild(cell)})(i)}
+  cam.appendChild(g);
+  setInterval(function(){
+    if(!open)return;
+    var v=document.querySelector("#tzCam video");if(!v||!v.videoWidth)return;
+    var cvs=g.querySelectorAll("canvas");
+    cvs.forEach(function(cv){var i=+cv.dataset.i;thumbDraw(cv.getContext("2d"),cv.width,cv.height,Math.floor(i/10),PAL[i%10],last,v)});
+  },700);
+}
+function btnCss(){return "border:1px solid rgba(0,229,255,.4);border-radius:12px;padding:6px 8px;background:rgba(5,11,24,.7);color:#7fe3ff;font:600 11px sans-serif;white-space:nowrap"}
 async function init(){
   try{
     st="Visage : chargement du moteur…";
@@ -108,7 +126,6 @@ init();
 requestAnimationFrame(frameLoop);
 setInterval(function(){
   panel();
-  var b=document.getElementById("faceBadge");if(b)b.textContent=st;
   var v=document.querySelector("#tzCam video");
   if(!fl||!v||!v.videoWidth||v.readyState<2)return;
   try{var r=fl.detectForVideo(v,performance.now());last=(r.faceLandmarks&&r.faceLandmarks[0])||null;
