@@ -568,6 +568,7 @@ else if(e===8){gr=x.createLinearGradient(0,0,CW,CH);for(i=0;i<=4;i++)gr.addColor
 else if(e===9){T=sm(CW>>3,CH>>3);T.getContext("2d").drawImage(x.canvas,0,0,T.width,T.height);x.globalCompositeOperation="screen";x.globalAlpha=.3+.12*Math.sin(t*3);x.drawImage(T,0,0,CW,CH);x.globalAlpha=1;x.globalCompositeOperation="source-over"}
 return true}
 function wrap(src,face){
+if(!(st.f||st.e||st.b||st.z>1||st.r))return src;
 var vt=src.getVideoTracks()[0];if(!vt)return src;
 try{var cp=vt.getCapabilities&&vt.getCapabilities();if(cp&&cp.zoom&&vt.applyConstraints)vt.applyConstraints({advanced:[{zoom:cp.zoom.min}]}).catch(function(){})}catch(e){}
 var v=D.createElement("video");v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute("playsinline","");v.dataset.tcp="1";
