@@ -79,7 +79,31 @@ function note(t){
   var d=document.createElement("div");d.textContent=t;
   d.style.cssText="position:absolute;left:50%;top:30%;transform:translateX(-50%);background:rgba(5,11,24,.8);color:#7fe3ff;padding:10px 16px;border:1px solid #00e5ff;border-radius:14px;font:600 14px sans-serif;z-index:9;pointer-events:none";
   (document.querySelector("#tzCam")||document.body).appendChild(d);setTimeout(function(){d.remove()},2200)}
-var musicBuf=null,curS=null;
+var musicOff=0,musicBuf=null,curS=null;
+function trimSheet(f){
+  var old=document.getElementById("snapTrim");if(old)old.remove();
+  var au=new Audio(URL.createObjectURL(f)),o=document.createElement("div"),pv=null,pvT=0,dur=0;
+  o.id="snapTrim";
+  o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;font:600 15px sans-serif";
+  var bs="flex:1;border:0;border-radius:16px;padding:13px 6px;font-weight:800;font-size:14px;color:#fff;background:rgba(255,255,255,.14)";
+  o.innerHTML='<div style="width:100%;box-sizing:border-box;background:#0b1424;color:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px)">'
+   +'<div style="font-size:17px;font-weight:800;margin-bottom:4px">Rogner la musique</div>'
+   +'<div id="stInfo" style="color:#9ec5ff;font-size:13px;margin-bottom:14px">Chargement…</div>'
+   +'<input id="stR" type="range" min="0" max="0" step="0.5" value="0" style="width:100%;accent-color:#00e5ff">'
+   +'<div style="display:flex;gap:8px;margin-top:18px"><button id="stP" style="'+bs+'">▶ Écouter</button><button id="stC" style="'+bs+'">Annuler</button>'
+   +'<button id="stOk" style="'+bs+';background:linear-gradient(135deg,#00e5ff,#2f6fe0)">Valider</button></div></div>';
+  document.body.appendChild(o);
+  var R=o.querySelector("#stR"),I=o.querySelector("#stInfo");
+  function fmt(x){x=Math.max(0,Math.round(x));return Math.floor(x/60)+":"+("0"+(x%60)).slice(-2)}
+  function info(){I.textContent="Départ : "+fmt(+R.value)+" sur "+fmt(dur)+" · la musique démarre ici avec la vidéo"}
+  function stopPv(){clearTimeout(pvT);if(pv){try{pv.pause()}catch(e){}pv=null}}
+  au.onloadedmetadata=function(){dur=au.duration||0;R.max=Math.max(0,dur-3);R.value=Math.min(musicOff,+R.max);info()};
+  au.onerror=function(){I.textContent="Lecture impossible : choisis un autre fichier"};
+  R.oninput=info;
+  o.querySelector("#stP").onclick=function(){stopPv();pv=new Audio(au.src);pv.addEventListener("loadedmetadata",function(){try{pv.currentTime=+R.value}catch(e){}});pv.play().catch(function(){});pvT=setTimeout(stopPv,8000)};
+  o.querySelector("#stC").onclick=function(){stopPv();o.remove()};
+  o.querySelector("#stOk").onclick=function(){stopPv();musicOff=+R.value;o.remove();note("Musique prête : démarre à "+fmt(musicOff)+" avec la vidéo")};
+}
 function newCtx(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx}
 function decodeMusic(f){musicBuf=null;if(!f)return;try{newCtx();var rd=new FileReader();rd.onload=function(){try{actx.decodeAudioData(rd.result,function(x){musicBuf=x},function(){musicBuf=null})}catch(e){}};rd.readAsArrayBuffer(f)}catch(e){}}
 function stopSrc(){if(curS){try{curS.stop()}catch(e){}try{curS.disconnect()}catch(e){}curS=null}if(curA){try{curA.pause()}catch(e){}}}
@@ -90,8 +114,8 @@ function startMusic(){
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
     stopSrc();
     if(actx.state!=='running')actx.resume();
-    if(musicBuf){curS=actx.createBufferSource();curS.buffer=musicBuf;curS.loop=true;curS.connect(mixDst);curS.connect(actx.destination);curS.start(0);return}
-    curA=new Audio(URL.createObjectURL(musicFile));curA.loop=true;
+    if(musicBuf){curS=actx.createBufferSource();curS.buffer=musicBuf;curS.loop=true;curS.connect(mixDst);curS.connect(actx.destination);curS.start(0,Math.min(musicOff,Math.max(0,musicBuf.duration-0.1)));return}
+    curA=new Audio(URL.createObjectURL(musicFile));curA.loop=true;curA.addEventListener("loadedmetadata",function(){try{curA.currentTime=musicOff||0}catch(e){}});
     var n=actx.createMediaElementSource(curA);n.connect(mixDst);n.connect(actx.destination);
     curA.play().catch(function(){if(window.toast)toast('Musique indisponible sur cet appareil')});
   }catch(e){}}
@@ -129,7 +153,7 @@ function buildTray(){
     b.onclick=function(e){e.stopPropagation();fn(b)};return b}
   function fill(list,mk,wrap){row.innerHTML="";row.style.flexWrap=wrap?"wrap":"nowrap";list.forEach(function(x){row.appendChild(mk(x))});row.style.display="flex"}
   var fi=document.createElement("input");fi.type="file";fi.accept="audio/*";fi.style.display="none";
-  fi.onchange=function(){musicFile=fi.files[0]||null;decodeMusic(musicFile);if(musicFile)note("Musique prête : elle démarre à l'enregistrement")};
+  fi.onchange=function(){musicFile=fi.files[0]||null;decodeMusic(musicFile);if(musicFile)trimSheet(musicFile)};
   bar.appendChild(btn(svg(IC.fx,"#7fe3ff",18)+"Effets",function(){
     fill(FX,function(fx){
       var b=btn(svg(ICON[fx.s],fx.c,24),function(){addFx(fx)},fx.id);
