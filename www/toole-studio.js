@@ -84,12 +84,12 @@ function trimSheet(f){
   var old=document.getElementById("snapTrim");if(old)old.remove();
   var au=new Audio(window.URL.createObjectURL(f)),o=document.createElement("div"),pv=null,pvT=0,dur=0;
   o.id="snapTrim";
-  o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;font:600 15px sans-serif";
-  var bs="flex:1;border:0;border-radius:16px;padding:13px 6px;font-weight:800;font-size:14px;color:#fff;background:rgba(255,255,255,.14)";
-  o.innerHTML='<div style="width:100%;box-sizing:border-box;background:#0b1424;color:#fff;border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px)">'
+  o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(10,42,102,.28);display:flex;align-items:flex-end;font:600 15px sans-serif";
+  var bs="flex:1;border:0;border-radius:16px;padding:13px 6px;font-weight:800;font-size:14px;color:#0a2a66;background:#eef4ff";
+  o.innerHTML='<div style="width:100%;box-sizing:border-box;background:#ffffff;color:#0b1d3a;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(10,42,102,.18);padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px)">'
    +'<div style="font-size:17px;font-weight:800;margin-bottom:4px">Rogner la musique</div>'
-   +'<div id="stInfo" style="color:#9ec5ff;font-size:13px;margin-bottom:14px">Chargement…</div>'
-   +'<input id="stR" type="range" min="0" max="0" step="0.5" value="0" style="width:100%;accent-color:#00e5ff">'
+   +'<div id="stInfo" style="color:#5b7299;font-size:13px;margin-bottom:14px">Chargement…</div>'
+   +'<input id="stR" type="range" min="0" max="0" step="0.5" value="0" style="width:100%;accent-color:#2f6fe0">'
    +'<div style="display:flex;gap:8px;margin-top:18px"><button id="stP" style="'+bs+'">▶ Écouter</button><button id="stC" style="'+bs+'">Annuler</button>'
    +'<button id="stOk" style="'+bs+';background:linear-gradient(135deg,#00e5ff,#2f6fe0)">Valider</button></div></div>';
   document.body.appendChild(o);
@@ -121,11 +121,16 @@ function startMusic(){
   }catch(e){}}
 window.snapRecStream=function(stream){
   try{
-    var s=ensure();if(!s||!comp)return stream;
-    if(!raf)loop();
+    var s=src();if(!s)return stream;
+    /* pas de superposition pendant l'enregistrement : c'est elle qui faisait caler l'aperçu */
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
     startMusic();
+    /* relance le son si le navigateur l'a mis en attente au moment du clic */
+    [150,600].forEach(function(d){setTimeout(function(){try{
+      if(actx&&actx.state!=='running')actx.resume();
+      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
+    }catch(e){}},d)});
     /* relance le son si le navigateur l'a mis en attente au moment du clic */
     [150,600].forEach(function(d){setTimeout(function(){try{
       if(actx&&actx.state!=='running')actx.resume();
