@@ -82,7 +82,7 @@ function note(t){
 var musicOff=0,musicBuf=null,curS=null;
 function trimSheet(f){
   var old=document.getElementById("snapTrim");if(old)old.remove();
-  var au=new Audio(URL.createObjectURL(f)),o=document.createElement("div"),pv=null,pvT=0,dur=0;
+  var au=new Audio(window.URL.createObjectURL(f)),o=document.createElement("div"),pv=null,pvT=0,dur=0;
   o.id="snapTrim";
   o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;font:600 15px sans-serif";
   var bs="flex:1;border:0;border-radius:16px;padding:13px 6px;font-weight:800;font-size:14px;color:#fff;background:rgba(255,255,255,.14)";
@@ -115,7 +115,7 @@ function startMusic(){
     stopSrc();
     if(actx.state!=='running')actx.resume();
     if(musicBuf){curS=actx.createBufferSource();curS.buffer=musicBuf;curS.loop=true;curS.connect(mixDst);curS.connect(actx.destination);curS.start(0,Math.min(musicOff,Math.max(0,musicBuf.duration-0.1)));return}
-    curA=new Audio(URL.createObjectURL(musicFile));curA.loop=true;curA.addEventListener("loadedmetadata",function(){try{curA.currentTime=musicOff||0}catch(e){}});
+    curA=new Audio(window.URL.createObjectURL(musicFile));curA.loop=true;curA.addEventListener("loadedmetadata",function(){try{curA.currentTime=musicOff||0}catch(e){}});
     var n=actx.createMediaElementSource(curA);n.connect(mixDst);n.connect(actx.destination);
     curA.play().catch(function(){if(window.toast)toast('Musique indisponible sur cet appareil')});
   }catch(e){}}
@@ -126,6 +126,11 @@ window.snapRecStream=function(stream){
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
     startMusic();
+    /* relance le son si le navigateur l'a mis en attente au moment du clic */
+    [150,600].forEach(function(d){setTimeout(function(){try{
+      if(actx&&actx.state!=='running')actx.resume();
+      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
+    }catch(e){}},d)});
     /* relance le son si le navigateur l'a mis en attente au moment du clic */
     [150,600].forEach(function(d){setTimeout(function(){try{
       if(actx&&actx.state!=='running')actx.resume();

@@ -198,8 +198,8 @@
     for(var n=1;n<=total;n++)put(String(off[n]).padStart(10,'0')+' 00000 n \n');
     put('trailer\n<< /Size '+(total+1)+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
     return new Blob(parts,{type:'application/pdf'})}
-  function dlBlob(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-  function dl(c,name){c.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()},'image/png')}
+  function dlBlob(b,name){var a=document.createElement('a');a.href=window.URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+  function dl(c,name){c.toBlob(function(b){var a=document.createElement('a');a.href=window.URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove()},'image/png')}
 
   function arr(v,old){return Array.isArray(v)&&v.length?v:(old?[{l:'Mobile',v:old}]:[])}
   async function myVis(){return ((await api('/rest/v1/toole_id_visibility?select=*&user_id=eq.'+me()))||[])[0]||{}}
