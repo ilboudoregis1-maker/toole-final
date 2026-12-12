@@ -82,27 +82,53 @@ function note(t){
 var musicOff=0,musicBuf=null,curS=null;
 function trimSheet(f){
   var old=document.getElementById("snapTrim");if(old)old.remove();
-  var au=new Audio(window.URL.createObjectURL(f)),o=document.createElement("div"),pv=null,pvT=0,dur=0;
-  o.id="snapTrim";
+  var L=parseInt(((document.querySelector("#tzCam .len button.on")||{}).textContent)||"30",10)||30;
+  var au=new Audio(window.URL.createObjectURL(f)),pv=null,pvT=0,raf2=0,dur=0,peaks=null,start=musicOff||0,drag=null;
+  var o=document.createElement("div");o.id="snapTrim";
   o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(10,42,102,.28);display:flex;align-items:flex-end;font:600 15px sans-serif";
   var bs="flex:1;border:0;border-radius:16px;padding:13px 6px;font-weight:800;font-size:14px;color:#0a2a66;background:#eef4ff";
-  o.innerHTML='<div style="width:100%;box-sizing:border-box;background:#ffffff;color:#0b1d3a;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(10,42,102,.18);padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px)">'
-   +'<div style="font-size:17px;font-weight:800;margin-bottom:4px">Rogner la musique</div>'
-   +'<div id="stInfo" style="color:#5b7299;font-size:13px;margin-bottom:14px">Chargement…</div>'
-   +'<input id="stR" type="range" min="0" max="0" step="0.5" value="0" style="width:100%;accent-color:#2f6fe0">'
-   +'<div style="display:flex;gap:8px;margin-top:18px"><button id="stP" style="'+bs+'">▶ Écouter</button><button id="stC" style="'+bs+'">Annuler</button>'
-   +'<button id="stOk" style="'+bs+';background:linear-gradient(135deg,#00e5ff,#2f6fe0)">Valider</button></div></div>';
+  o.innerHTML='<div style="width:100%;box-sizing:border-box;background:#fff;color:#0b1d3a;border-radius:22px 22px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -8px 30px rgba(10,42,102,.18)">'
+   +'<div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:17px;font-weight:800">Rogner la musique</div><div id="stLen" style="font-size:12px;font-weight:700;color:#2f6fe0;background:#eef4ff;border-radius:12px;padding:4px 10px"></div></div>'
+   +'<div id="stInfo" style="color:#5b7299;font-size:13px;margin:6px 0 10px">Chargement de la forme du son…</div>'
+   +'<div id="stWrap" style="position:relative;width:100%;height:96px;border-radius:14px;background:#f4f8ff;overflow:hidden;touch-action:none;cursor:grab"><canvas id="stCv" style="width:100%;height:100%;display:block"></canvas></div>'
+   +'<div style="display:flex;justify-content:space-between;color:#5b7299;font-size:11px;margin-top:4px"><span>0:00</span><span id="stTot"></span></div>'
+   +'<div style="display:flex;gap:8px;margin-top:14px"><button id="stP" style="'+bs+'">▶ Écouter</button><button id="stC" style="'+bs+'">Annuler</button><button id="stOk" style="'+bs+';background:linear-gradient(135deg,#00c2e0,#2f6fe0);color:#fff">Valider</button></div></div>';
   document.body.appendChild(o);
-  var R=o.querySelector("#stR"),I=o.querySelector("#stInfo");
+  var cv=o.querySelector("#stCv"),I=o.querySelector("#stInfo"),LEN=o.querySelector("#stLen"),TOT=o.querySelector("#stTot"),WR=o.querySelector("#stWrap");
   function fmt(x){x=Math.max(0,Math.round(x));return Math.floor(x/60)+":"+("0"+(x%60)).slice(-2)}
-  function info(){I.textContent="Départ : "+fmt(+R.value)+" sur "+fmt(dur)+" · la musique démarre ici avec la vidéo"}
-  function stopPv(){clearTimeout(pvT);if(pv){try{pv.pause()}catch(e){}pv=null}}
-  au.onloadedmetadata=function(){dur=au.duration||0;R.max=Math.max(0,dur-3);R.value=Math.min(musicOff,+R.max);info()};
+  function clampS(){start=Math.min(Math.max(0,start),Math.max(0,dur-L))}
+  function size(){var r=WR.getBoundingClientRect();cv.width=Math.max(10,Math.round(r.width*2));cv.height=Math.max(10,Math.round(r.height*2))}
+  function info(){LEN.textContent=L+" s";I.textContent="Départ "+fmt(start)+" · fin "+fmt(Math.min(dur,start+L))+" · la musique démarre ici avec la vidéo";TOT.textContent="Total "+fmt(dur)}
+  function draw(ph){
+    var W=cv.width,H=cv.height,c=cv.getContext("2d");c.clearRect(0,0,W,H);
+    if(!peaks||!dur)return;
+    var n=peaks.length,bw=W/n,x0=start/dur*W,x1=Math.min(dur,start+L)/dur*W;
+    c.fillStyle="rgba(47,111,224,.12)";c.fillRect(x0,0,x1-x0,H);
+    for(var i=0;i<n;i++){var h=Math.max(4,peaks[i]*H*0.8),x=i*bw+bw*0.2,y=(H-h)/2,ins=(i*bw>=x0&&i*bw<=x1);c.fillStyle=ins?"#2f6fe0":"#b9cdf2";c.fillRect(x,y,bw*0.6,h)}
+    c.fillStyle="#2f6fe0";c.fillRect(x0-3,0,6,H);c.fillRect(x1-3,0,6,H);
+    if(ph!=null){var px=ph/dur*W;c.fillStyle="#0b1d3a";c.fillRect(px-2,0,4,H)}
+  }
+  function computePeaks(buf){var d=buf.getChannelData(0),N=160,step=Math.max(1,Math.floor(d.length/N)),out=[],mx=0;
+    for(var i=0;i<N;i++){var m=0,e=Math.min(d.length,(i+1)*step);for(var j=i*step;j<e;j+=4){var v=Math.abs(d[j]);if(v>m)m=v}out.push(m);if(m>mx)mx=m}
+    return out.map(function(v){return mx?v/mx:0})}
+  function ready(d,pk){dur=d;peaks=pk;clampS();size();info();draw(null)}
+  var Ctx=window.AudioContext||window.webkitAudioContext,ac=null;
+  au.onloadedmetadata=function(){if(!dur)ready(au.duration||0,Array(120).fill(0.25))};
   au.onerror=function(){I.textContent="Lecture impossible : choisis un autre fichier"};
-  R.oninput=info;
-  o.querySelector("#stP").onclick=function(){stopPv();pv=new Audio(au.src);pv.addEventListener("loadedmetadata",function(){try{pv.currentTime=+R.value}catch(e){}});pv.play().catch(function(){});pvT=setTimeout(stopPv,8000)};
+  try{ac=new Ctx();f.arrayBuffer().then(function(ab){return ac.decodeAudioData(ab)}).then(function(buf){ready(buf.duration,computePeaks(buf));try{ac.close()}catch(e){}}).catch(function(){})}catch(e){}
+  function stopPv(){cancelAnimationFrame(raf2);clearTimeout(pvT);if(pv){try{pv.pause()}catch(e){}pv=null}draw(null)}
+  function tick(){if(!pv)return;var t=pv.currentTime;if(t>=start+L-0.05){stopPv();return}draw(t);raf2=requestAnimationFrame(tick)}
+  WR.addEventListener("pointerdown",function(e){if(!dur)return;drag={x:e.clientX,s:start};try{WR.setPointerCapture(e.pointerId)}catch(x){}stopPv()});
+  WR.addEventListener("pointermove",function(e){if(!drag)return;var r=WR.getBoundingClientRect();start=drag.s+(e.clientX-drag.x)/r.width*dur;clampS();info();draw(null)});
+  WR.addEventListener("pointerup",function(){drag=null});
+  WR.addEventListener("pointercancel",function(){drag=null});
+  window.addEventListener("resize",function(){size();draw(null)});
+  o.querySelector("#stP").onclick=function(){if(!dur)return;stopPv();pv=new Audio(au.src);
+    var go=function(){try{pv.currentTime=start}catch(e){}var p=pv.play();if(p&&p.catch)p.catch(function(){})};
+    if(pv.readyState>=1)go();else pv.addEventListener("loadedmetadata",go);
+    pvT=setTimeout(stopPv,(L+1)*1000);raf2=requestAnimationFrame(tick)};
   o.querySelector("#stC").onclick=function(){stopPv();o.remove()};
-  o.querySelector("#stOk").onclick=function(){stopPv();musicOff=+R.value;o.remove();note("Musique prête : démarre à "+fmt(musicOff)+" avec la vidéo")};
+  o.querySelector("#stOk").onclick=function(){stopPv();musicOff=start;o.remove();note("Musique prête : démarre à "+fmt(musicOff)+" avec la vidéo")};
 }
 function newCtx(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();return actx}
 function decodeMusic(f){musicBuf=null;if(!f)return;try{newCtx();var rd=new FileReader();rd.onload=function(){try{actx.decodeAudioData(rd.result,function(x){musicBuf=x},function(){musicBuf=null})}catch(e){}};rd.readAsArrayBuffer(f)}catch(e){}}
@@ -126,6 +152,11 @@ window.snapRecStream=function(stream){
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
     startMusic();
+    /* relance le son si le navigateur l'a mis en attente au moment du clic */
+    [150,600].forEach(function(d){setTimeout(function(){try{
+      if(actx&&actx.state!=='running')actx.resume();
+      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
+    }catch(e){}},d)});
     /* relance le son si le navigateur l'a mis en attente au moment du clic */
     [150,600].forEach(function(d){setTimeout(function(){try{
       if(actx&&actx.state!=='running')actx.resume();

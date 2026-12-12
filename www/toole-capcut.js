@@ -571,6 +571,7 @@ function wrap(src,face){
 if(!(st.f||st.e||st.b||st.z>1||st.r))return src;
 if(!(st.f||st.e||st.b||st.z>1||st.r))return src;
 if(!(st.f||st.e||st.b||st.z>1||st.r))return src;
+if(!(st.f||st.e||st.b||st.z>1||st.r))return src;
 var vt=src.getVideoTracks()[0];if(!vt)return src;
 try{var cp=vt.getCapabilities&&vt.getCapabilities();if(cp&&cp.zoom&&vt.applyConstraints)vt.applyConstraints({advanced:[{zoom:cp.zoom.min}]}).catch(function(){})}catch(e){}
 var v=D.createElement("video");v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute("playsinline","");v.dataset.tcp="1";
@@ -592,7 +593,7 @@ md.getUserMedia=function(c){
 var cam=D.getElementById("tzCam");
 if(!(c&&c.video)||!cam)return orig(c);
 var face=c.video&&c.video.facingMode;if(face&&typeof face==="object")face=face.ideal||face.exact;face=face||"user";
-var nc={audio:c.audio,video:{facingMode:face,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}}};
+var nc={audio:c.audio,video:{facingMode:face,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}}};
 return orig(nc).catch(function(){return orig(c)}).then(function(s){return wrap(s,face)})};
 /* interface */
 function mini(m){var c=D.getElementById("tzCam");if(!c)return;var d=D.createElement("div");d.textContent=m;d.style.cssText="position:absolute;left:16px;right:16px;top:30%;z-index:6;padding:10px;border-radius:14px;background:rgba(15,23,42,.9);color:#fff;font:600 14px sans-serif;text-align:center;pointer-events:none";c.appendChild(d);setTimeout(function(){d.remove()},2200)}
