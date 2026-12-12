@@ -126,6 +126,11 @@ window.snapRecStream=function(stream){
     if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
     if(!mixDst)mixDst=actx.createMediaStreamDestination();
     startMusic();
+    /* relance le son si le navigateur l'a mis en attente au moment du clic */
+    [150,600].forEach(function(d){setTimeout(function(){try{
+      if(actx&&actx.state!=='running')actx.resume();
+      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
+    }catch(e){}},d)});
     try{actx.createMediaStreamSource(stream).connect(mixDst)}catch(e){}
     events=[];window.snapEvents=events;evStart=performance.now();recOn=true;
     var out=new MediaStream(),vt=stream.getVideoTracks()[0];
