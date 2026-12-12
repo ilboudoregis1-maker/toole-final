@@ -177,6 +177,11 @@ window.snapRecStream=function(stream){
       if(actx&&actx.state!=='running')actx.resume();
       if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
     }catch(e){}},d)});
+    /* relance le son si le navigateur l'a mis en attente au moment du clic */
+    [150,600].forEach(function(d){setTimeout(function(){try{
+      if(actx&&actx.state!=='running')actx.resume();
+      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
+    }catch(e){}},d)});
     try{actx.createMediaStreamSource(stream).connect(mixDst)}catch(e){}
     events=[];window.snapEvents=events;evStart=performance.now();recOn=true;
     var out=new MediaStream(),vt=stream.getVideoTracks()[0];
@@ -341,7 +346,7 @@ function openCam(){
   gal.onclick=function(){if(recording)return;close();goPublish(null)};
   var mrMime="";function startRec(){
     if(!stream){toast("Caméra pas prête");return}
-    var mt=pickMime();mrMime=mt||"";try{mr=new MediaRecorder(window.snapRecStream?window.snapRecStream(stream):stream,mt?{mimeType:mt,videoBitsPerSecond:3000000}:{videoBitsPerSecond:3000000})}catch(e){toast("Enregistrement impossible ici");return}
+    var mt=pickMime();mrMime=mt||"";try{mr=new MediaRecorder(window.snapRecStream?window.snapRecStream(stream):stream,mt?{mimeType:mt,videoBitsPerSecond:6000000}:{videoBitsPerSecond:6000000})}catch(e){toast("Enregistrement impossible ici");return}
     chunks=[];mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
     mr.onstop=function(){var dur=(Date.now()-t0)/1000;if(cancelled)return;
       if(dur<1){toast("Trop court : maintiens plus longtemps");o.classList.remove("rc");return}
