@@ -308,6 +308,7 @@
     b.setAttribute("aria-label", "Joindre"); b.innerHTML = CLIP;
     var iv = document.createElement("input"); iv.type = "file"; iv.accept = "video/*"; iv.style.display = "none";
     var iff = document.createElement("input"); iff.type = "file"; iff.style.display = "none";
+    window.__tsendVideo = sendVideo; window.__tsendFile = sendFile;
     iv.onchange = function () { var f = iv.files && iv.files[0]; iv.value = ""; sendVideo(f); };
     iff.onchange = function () { var f = iff.files && iff.files[0]; iff.value = ""; sendFile(f); };
     b.onclick = function (e) { e.preventDefault(); menu(iv, iff); };
