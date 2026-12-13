@@ -49,6 +49,7 @@ async function load(b){
     var me=ME();if(!me)return;
     var rows=await A("/rest/v1/vente_conv?select=*&or=(buyer_id.eq."+me+",seller_id.eq."+me+")&order=created_at.desc&limit=3");
     var list=b.querySelector('[data-list="1"]');
+    if(list&&window.__tbH&&!list.__h){list.innerHTML=window.__tbH;list.__h=window.__tbH;list.style.cssText="padding:0;opacity:1";list.__st=1}
     if(!Array.isArray(rows)){if(list)list.textContent=L("Impossible de charger.","Could not load.");return}
     if(!rows.length){if(list)list.textContent=L("Aucune conversation pour le moment.","No conversation yet.");return}
     var ids=rows.map(function(c){return c.id}),uids=[];
@@ -57,8 +58,10 @@ async function load(b){
     var last={};(Array.isArray(msgs)?msgs:[]).forEach(function(m){if(!last[m.conv_id])last[m.conv_id]=m});
     var pr=await A("/rest/v1/profiles?select=id,pseudo&id=in.("+uids.join(",")+")");
     var names={};(Array.isArray(pr)?pr:[]).forEach(function(x){names[x.id]=x.pseudo||L("Contact","Contact")});
-    if(list)list.innerHTML=rows.map(function(c){return card(c,names,last)}).join("");
-    if(list)list.style.cssText="padding:0;opacity:1";
+    if(list){var h=rows.map(function(c){return card(c,names,last)}).join("");
+      if(list.__h!==h){list.innerHTML=h;list.__h=h}
+      window.__tbH=h;
+      if(!list.__st){list.style.cssText="padding:0;opacity:1";list.__st=1}}
   }finally{BUSY=false}
 }
 
