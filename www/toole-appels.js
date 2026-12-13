@@ -145,7 +145,7 @@ function flush(c){c.pend.forEach(function(x){c.pc.addIceCandidate(x).catch(funct
 function endCall(msg,sendBye){
   var c=cur;if(!c)return;
   cur=null;
-  clearTimeout(c.timer);clearInterval(c.iv);ringStop();
+  clearTimeout(c.timer);clearTimeout(c.t2);clearInterval(c.iv);ringStop();
   if(sendBye)bc(room(c.id),{kind:"bye",id:c.id});
   setTimeout(function(){leave(room(c.id))},600);
   try{if(c.pc)c.pc.close()}catch(e){}
@@ -182,6 +182,7 @@ function accept(){
     return join(room(c.id)).then(function(){
       bc(room(c.id),{kind:"accept",id:c.id});
       showCall();
+      c.t2=setTimeout(function(){if(cur===c&&!(c.pc&&c.pc.connectionState==="connected"))endCall(L("Appel interrompu","Call interrupted"),true)},25000);
     });
   }).catch(function(){
     if(cur!==c)return;
@@ -200,6 +201,7 @@ function startCall(p,video){
     return join(room(c.id)).then(function(){return join(inbox(pid))}).then(function(){
       bc(inbox(pid),{kind:"invite",id:c.id,from:myId(),fromName:myName(),to:pid,video:!!video});
       leave(inbox(pid));
+      try{fetch(BASE+"/functions/v1/send-call",{method:"POST",headers:{apikey:key(),Authorization:"Bearer "+tok(),"Content-Type":"application/json"},body:JSON.stringify({to:pid,call_id:c.id,from_name:myName(),video:!!video})}).catch(function(){})}catch(e){}
       c.timer=setTimeout(function(){
         if(cur===c&&c.state==="calling"){logMsg(c,L("Appel manqué","Missed call"));endCall(L("Ne répond pas","No answer"),true)}
       },30000);
@@ -234,10 +236,21 @@ function incoming(d){
   if(cur){return}
   cur={id:d.id,peer:d.from,pname:d.fromName||L("Contact","Contact"),video:!!d.video,role:"callee",state:"ringing",stream:null};
   var c=cur;
+  try{if(window.TooleRing)TooleRing.cancel()}catch(e){}
   join(room(c.id)).catch(function(){});
   showCall();setStatus(d.video?L("Appel vidéo entrant…","Incoming video call…"):L("Appel vocal entrant…","Incoming voice call…"));
   ringStart();
   c.timer=setTimeout(function(){if(cur===c&&c.state==="ringing")endCall(null,false)},30000);
+}
+function whenReady(fn,n){n=n||0;if(WS&&WS.readyState===1){fn();return}if(n>15){say(L("Connexion impossible","Could not connect"));return}connect();setTimeout(function(){whenReady(fn,n+1)},1000)}
+function pendingAccept(d){
+  if(!d||!d.id||!d.from)return;
+  if(cur)return;
+  d.to=myId();
+  whenReady(function(){
+    if(!cur)incoming(d);
+    if(cur&&cur.id===d.id&&cur.state==="ringing")accept();
+  });
 }
 function onMsg(d){if(d.kind==="invite")return incoming(d);onRoom(d)}
 
@@ -270,6 +283,7 @@ D.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(
 
 /* ---------- démarrage ---------- */
 setInterval(addBtns,600);
+setInterval(function(){try{if(window.TooleRing&&typeof TooleRing.take==="function"){var s=TooleRing.take();if(s)pendingAccept(JSON.parse(s))}}catch(e){}},1000);
 setInterval(function(){if(!WS&&!rt&&myId()&&tok())connect()},5000);
 D.addEventListener("visibilitychange",function(){if(!D.hidden)connect()});
 connect();

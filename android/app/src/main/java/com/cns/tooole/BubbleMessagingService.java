@@ -3,12 +3,18 @@ package com.cns.tooole;
 import android.content.Intent;
 import android.os.Bundle;
 import com.google.firebase.messaging.RemoteMessage;
+import java.util.Map;
 
 public class BubbleMessagingService extends com.capacitorjs.plugins.pushnotifications.MessagingService {
     @Override
     public void onMessageReceived(RemoteMessage message) {
         super.onMessageReceived(message);
         try {
+            Map<String, String> d = message.getData();
+            if (d != null && "call".equals(d.get("type"))) {
+                if (!BubbleHelper.appVisible) CallNotifier.show(this, d);
+                return;
+            }
             if (!BubbleHelper.appVisible) BubbleHelper.show(this, message);
         } catch (Throwable t) { }
     }
