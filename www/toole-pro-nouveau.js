@@ -1,7 +1,7 @@
 (function(){
 function col(){return (getComputedStyle(document.documentElement).getPropertyValue("--main")||"").trim()||"#0a6cff"}
 function badge(){var c=col();return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" width="38" height="38" style="display:block"><defs><linearGradient id="tng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c+'"/><stop offset="1" stop-color="'+c+'" stop-opacity=".72"/></linearGradient></defs><rect width="38" height="38" rx="12" fill="url(#tng)"/><path fill="#fff" d="M18 8l2.4 6.6L27 17l-6.6 2.4L18 26l-2.4-6.6L9 17l6.6-2.4z"/><path fill="#fff" fill-opacity=".9" d="M28 22l1 2.8 2.8 1-2.8 1L28 30l-1-3.2-2.8-1 2.8-1z"/></svg>'}
-function nouv(){
+function nouv(){return;
   var w=innerWidth,h=innerHeight;
   var e=document.elementFromPoint(w*0.6,h*0.094);
   if(!e||e===document.body||e===document.documentElement)return;
@@ -55,7 +55,7 @@ st.textContent=".tn-hide,.tn-hide::before,.tn-hide::after{background:none!import
 document.head.appendChild(st);
 function col(){return (getComputedStyle(document.documentElement).getPropertyValue("--main")||"").trim()||"#0a6cff"}
 function badge(){var c=col();return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" width="34" height="34" style="display:block"><rect width="38" height="38" rx="12" fill="'+c+'"/><path fill="#fff" d="M18 8l2.4 6.6L27 17l-6.6 2.4L18 26l-2.4-6.6L9 17l6.6-2.4z"/><path fill="#fff" fill-opacity=".9" d="M28 22l1 2.8 2.8 1-2.8 1L28 30l-1-3.2-2.8-1 2.8-1z"/></svg>'}
-function go(){
+function go(){return;
   var hdr=document.querySelector("#scrList .hdr");if(!hdr)return;
   if(hdr.querySelector("[data-tn3]"))return;
   var W=innerWidth,hr=hdr.getBoundingClientRect();if(hr.width<50)return;
