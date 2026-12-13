@@ -8,7 +8,7 @@ function rows(){
   for(var i=0;i<sel.length&&!out.length;i++){
     document.querySelectorAll(sel[i]).forEach(function(r){
       var tx=(r.innerText||r.textContent||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
-      var nm=tx[0];if(!nm||nm.length>40||seen[nm])return;
+      var nm=tx.filter(function(x){return x.length>2&&!/^(toi|vous)\s*:/i.test(x)&&!/^\d{1,2}[:h]\d{2}$/.test(x)})[0]||tx[0];if(!nm||nm.length>40||seen[nm])return;
       seen[nm]=1;out.push({name:nm,el:r});
     });
   }
