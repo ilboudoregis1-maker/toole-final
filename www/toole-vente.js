@@ -105,7 +105,26 @@ L.innerHTML="";
 r.forEach(function(c){var buyer=c.buyer_id===ME(),other=buyer?c.seller_id:c.buyer_id,lm=LM[c.id];
 var b=E("button","display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;border:1px solid #e2e8f0;background:#fff;color:#0f172a;border-radius:16px;padding:12px",
 "<div style='width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;font-weight:800'>"+esc(ini(nm(other)))+"</div><div style='min-width:0;flex:1'><div style='display:flex;justify-content:space-between;gap:8px'><b style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+esc(nm(other))+"</b><span style='font-size:11px;color:#64748b;flex:none'>"+esc(hm((lm||c).created_at))+"</span></div><div style='font-size:12px;color:#2563eb;font-weight:700'>"+(buyer?"Achat":"Vente")+" · "+esc(c.product_name)+" · "+fmt(c.price)+"</div><div style='font-size:13px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+esc(lm?lm.body:"Aucun message")+"</div></div>");b.type="button";
-b.onclick=function(){o.remove();openConv(c,list)};L.appendChild(b)})}
+b.onclick=function(){if(b.__lp){b.__lp=0;return}o.remove();openConv(c,list)};
+var tm;
+function ask(){b.__lp=1;
+var d=E("div","position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px","");
+var bx=E("div","background:#fff;color:#0f172a;border-radius:18px;padding:20px;width:100%;max-width:360px","<div style='font-size:18px;font-weight:800;margin-bottom:6px'>Supprimer cette conversation ?</div><div style='color:#64748b;font-size:14px;margin-bottom:16px'>Les messages seront supprimés définitivement.</div>");
+var row=E("div","display:flex;gap:10px","");
+var no=E("button","flex:1;border:0;border-radius:12px;padding:12px;font-weight:700;background:#eef2f7;color:#0f172a","Annuler");no.type="button";no.onclick=function(){d.remove();setTimeout(function(){b.__lp=0},300)};
+var yes=E("button","flex:1;border:0;border-radius:12px;padding:12px;font-weight:700;background:#dc2626;color:#fff","Supprimer");yes.type="button";
+yes.onclick=async function(){d.remove();
+try{await A("/rest/v1/vente_msg?conv_id=eq."+c.id,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+var x=await A("/rest/v1/vente_conv?id=eq."+c.id,{method:"DELETE",headers:{Prefer:"return=representation"}});
+if(Array.isArray(x)&&!x.length)throw 0;
+b.remove();say("Conversation supprimée")}catch(e){b.__lp=0;say("Suppression refusée par le serveur")}};
+row.appendChild(no);row.appendChild(yes);bx.appendChild(row);d.appendChild(bx);D.body.appendChild(d)}
+function st(){clearTimeout(tm);tm=setTimeout(ask,600)}
+function cl(){clearTimeout(tm)}
+b.addEventListener("touchstart",st,{passive:true});
+["touchend","touchmove","touchcancel"].forEach(function(t){b.addEventListener(t,cl,{passive:true})});
+b.addEventListener("contextmenu",function(e){e.preventDefault();ask()});
+L.appendChild(b)})}
 function patch(id,s){A("/rest/v1/vente_ring?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:s})}).catch(function(){})}
 function incoming(r){
 if(D.getElementById("tvIn"))return;
