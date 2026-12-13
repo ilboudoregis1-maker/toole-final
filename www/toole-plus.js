@@ -52,13 +52,12 @@ var st=D.createElement("style");st.textContent=
 D.head.appendChild(st);
 })();
 
-/* tp-losange */
+/* tp-losange : etincelle bleue */
 (function(){
-var g="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><path fill='#d8b4fe' d='M18 1L5 18h13z'/><path fill='#a855f7' d='M18 1l13 17H18z'/><path fill='#8b3cf0' d='M5 18l13 17V18z'/><path fill='#5b21b6' d='M31 18L18 35V18z'/><path fill='#f5e9ff' opacity='.85' d='M18 10l6 8-6 8-6-8z'/><path fill='#c084fc' d='M18 10l6 8h-6zM12 18l6 8v-8z'/></svg>";
+var g="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><defs><linearGradient id='a' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#00c2e0'/><stop offset='1' stop-color='#2f6fe0'/></linearGradient></defs><circle cx='20' cy='20' r='19' fill='url(#a)'/><path fill='#fff' d='M19 9l2.6 7.4L29 19l-7.4 2.6L19 29l-2.6-7.4L9 19l7.4-2.6z'/><path fill='#fff' fill-opacity='.9' d='M29 24l1.1 3 3 1.1-3 1.1L29 32.2l-1.1-3-3-1.1 3-1.1z'/></svg>";
 var B="html:root:root:root:root body #scrList .hdr button.zd-ic.zd-ic";
 var s=document.createElement("style");
-s.textContent=B+"{background:none!important;border:0!important;box-shadow:none!important;animation:none!important}"
-+B+"::before{border-radius:0!important;background:url(\"data:image/svg+xml,"+encodeURIComponent(g)+"\") center/contain no-repeat!important;animation:tpLos 2.6s ease-in-out infinite}"
-+"@keyframes tpLos{0%,100%{filter:drop-shadow(0 0 2px rgba(139,60,240,.35))}50%{filter:drop-shadow(0 0 7px rgba(168,85,247,.85))}}";
+s.textContent=B+"{width:40px!important;height:40px!important;min-width:40px!important;background:none!important;border:0!important;box-shadow:none!important;animation:none!important}"
++B+"::before{border-radius:50%!important;background:url(\""+"data:image/svg+xml,"+encodeURIComponent(g)+"\") center/contain no-repeat!important;animation:none!important;filter:none!important}";
 document.head.appendChild(s);
 })();
