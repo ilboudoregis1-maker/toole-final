@@ -50,6 +50,35 @@ function show(){
     x.onclick=function(){pick(r)};b.appendChild(x);
   });
   var c=document.createElement("button");c.textContent="Annuler";c.style.cssText="display:block;width:100%;border:0;background:none;color:#1f7bff;font-size:16px;font-weight:700;padding:14px;margin-top:6px";c.onclick=done;b.appendChild(c);
+  /*TCONTACTS*/
+  (function(){
+    if(typeof window.__tcLoad!=="function")return;
+    try{window.__tcLoad()}catch(e){}
+    setTimeout(function(){
+      var box=document.getElementById("tcList");if(!box||!ov)return;
+      var have={};L.forEach(function(r){have[r.name]=1});
+      var wrap=document.createElement("div"),any=false;
+      var h=document.createElement("div");h.textContent="Contacts";h.style.cssText="font-size:15px;font-weight:800;color:#5b6b82;margin:16px 0 4px";wrap.appendChild(h);
+      [].slice.call(box.children).forEach(function(el){
+        var tx=(el.innerText||"").split("\n").map(function(x){return x.trim()}).filter(Boolean);
+        var nm=tx.filter(function(x){return x.length>2})[0];
+        if(!nm||nm.length>40||have[nm])return;have[nm]=1;any=true;
+        var x=document.createElement("button");x.type="button";x.textContent=nm;
+        x.style.cssText="display:block;width:100%;text-align:left;border:0;background:#eef4ff;color:inherit;font-size:17px;font-weight:700;padding:14px;border-radius:14px;margin-top:8px";
+        x.onclick=function(){
+          ov.style.display="none";el.click();
+          var n=0,iv=setInterval(function(){
+            var t=document.getElementById("txt"),o=document.getElementById("ciOpen");
+            if(t&&t.offsetParent){clearInterval(iv);setTimeout(sendNow,400)}
+            else if(o){o.click()}
+            else if(++n>40){clearInterval(iv);msg("Discussion non ouverte");if(ov)ov.style.display="flex"}
+          },200);
+        };
+        wrap.appendChild(x);
+      });
+      if(any)b.insertBefore(wrap,c);
+    },900);
+  })();
   ov.onclick=function(e){if(e.target===ov)done()};
   ov.appendChild(b);document.body.appendChild(ov);
 }
