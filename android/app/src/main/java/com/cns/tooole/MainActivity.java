@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.WHITE));
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
+        try { getBridge().getWebView().getSettings().setTextZoom(100); } catch (Exception e) { }
         try { getBridge().getWebView().setBackgroundColor(Color.WHITE); } catch (Exception e) { }
     }
 }
