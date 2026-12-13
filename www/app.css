@@ -1993,3 +1993,9 @@ html #v4nav{flex-wrap:nowrap!important}
 html #v4nav .t{min-width:0!important;flex:1 1 0!important;padding-left:1px!important;padding-right:1px!important}
 html #v4nav .t span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:9.5px!important}
 html #v4nav .mid{width:52px!important;height:52px!important;margin:-23px 4px 0!important}
+
+/* Icone Nouveautes : badge sparkle uniforme, couleur du theme */
+html body #scrList .hdr .zd-ic{background:none!important;box-shadow:none!important;filter:none!important;animation:none!important;border:0!important;width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center}
+html body #scrList .hdr .zd-ic>*{display:none!important}
+html body #scrList .hdr .zd-ic::before,html body #scrList .hdr .zd-ic::after{content:""!important;display:block!important;width:34px!important;height:34px!important;border-radius:11px!important;position:static!important;filter:none!important;animation:none!important;background:var(--main,#0a6cff) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath fill='white' fill-opacity='.85' d='M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z'/%3E%3C/svg%3E") center/22px no-repeat!important}
+html body #scrList .hdr .zd-ic::after{display:none!important}
