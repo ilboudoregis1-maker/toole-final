@@ -135,38 +135,40 @@ if(document.readyState==="complete")start();else window.addEventListener("load",
 window.TooleLoc={get:get,share:share};
 })();
 
-/* Le trombone ouvre un menu : Fichier/Photo ou Position */
+/* Ajoute "Position" dans le menu Photo / Vidéo / Fichier */
 (function(){
-var bypass=false;
-function clipBtn(){
-  var t=document.getElementById("txt");if(!t)return null;
-  var tl=t.getBoundingClientRect().left,bs=document.querySelectorAll("#scrChat .bar button");
-  for(var i=0;i<bs.length;i++){var r=bs[i].getBoundingClientRect();if(r.width>0&&r.right<=tl+2)return bs[i]}
-  return null;
-}
 function sendPos(){
   var t=document.getElementById("txt");
-  try{if(typeof toast==="function")toast("Localisation en cours…")}catch(e){}
+  try{toast("Localisation en cours…")}catch(e){}
   window.TooleLoc.get().then(function(p){
     t.value="📍 Ma position : https://www.google.com/maps?q="+p.lat.toFixed(5)+","+p.lng.toFixed(5);
     if(typeof send==="function")send();
   }).catch(function(){try{toast("Active la localisation pour envoyer ta position")}catch(e){}});
 }
-document.addEventListener("click",function(e){
-  if(bypass)return;
-  var b=e.target.closest&&e.target.closest("#scrChat .bar button");
-  if(!b||b!==clipBtn())return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  var ov=document.createElement("div");
-  ov.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end";
-  var sh=document.createElement("div");
-  sh.style.cssText="width:100%;background:#fff;color:#0b2a30;border-radius:22px 22px 0 0;padding:18px 16px 26px;display:flex;flex-direction:column;gap:10px";
-  function item(txt,fn){var x=document.createElement("button");x.type="button";x.textContent=txt;
-    x.style.cssText="border:0;background:#eef4ff;color:inherit;font-size:18px;font-weight:700;padding:16px;border-radius:14px;text-align:left;width:100%";
-    x.onclick=function(){ov.remove();fn()};sh.appendChild(x)}
-  item("📎 Fichier / Photo",function(){bypass=true;b.click();setTimeout(function(){bypass=false},500)});
-  item("📍 Position",sendPos);
-  ov.onclick=function(ev){if(ev.target===ov)ov.remove()};
-  ov.appendChild(sh);document.body.appendChild(ov);
-},true);
+function closeIt(row){
+  try{closeSheet()}catch(e){}
+  var o=row;while(o&&o!==document.body&&getComputedStyle(o).position!=="fixed")o=o.parentElement;
+  if(o&&o!==document.body)o.remove();
+}
+function scan(){
+  var all=document.querySelectorAll("button,div,li,a,span");
+  for(var i=0;i<all.length;i++){
+    var e=all[i];
+    if(e.children.length||e.textContent.trim()!=="Fichier")continue;
+    var row=e;
+    while(row.parentElement&&!(row.parentElement.children.length>=3&&/Photo/.test(row.parentElement.textContent)&&/Vid/.test(row.parentElement.textContent)))row=row.parentElement;
+    var par=row.parentElement;
+    if(!par||par===document.body||par.querySelector("[data-tpos]"))continue;
+    var c=row.cloneNode(true);c.setAttribute("data-tpos","1");
+    var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),tn,done=false;
+    while(tn=w.nextNode()){
+      var v=tn.nodeValue.trim();if(!v)continue;
+      if(v==="Fichier")tn.nodeValue="Position";else if(!done){tn.nodeValue="📍";done=true}
+    }
+    [].slice.call(c.querySelectorAll("svg,img")).forEach(function(s){var sp=document.createElement("span");sp.textContent="📍";sp.style.fontSize="26px";s.replaceWith(sp)});
+    c.onclick=function(ev){ev.preventDefault();ev.stopPropagation();closeIt(c);sendPos()};
+    row.after(c);
+  }
+}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 })();
