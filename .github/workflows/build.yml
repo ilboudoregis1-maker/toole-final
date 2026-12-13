@@ -11,15 +11,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: '24' }
+        with:
+          node-version: 24
+      - run: node -v
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with:
+          distribution: temurin
+          java-version: 21
       - run: npm ci || npm i
       - run: npx cap sync android
       - run: if [ -n "$G" ]; then printf "%s" "$G" > android/app/google-services.json; fi
-        env: { G: "${{ secrets.GOOGLE_SERVICES_JSON }}" }
+        env:
+          G: ${{ secrets.GOOGLE_SERVICES_JSON }}
       - run: echo "$KEYSTORE_B64" | base64 -d > $HOME/cns.keystore
-        env: { KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}" }
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
       - run: cd android && ./gradlew assembleRelease bundleRelease
         env:
           KEY_ALIAS: CNS
@@ -35,4 +41,5 @@ jobs:
           path: android/app/build/outputs/bundle/release/*.aab
           retention-days: 2
       - run: gh release create "toole-${{ github.run_number }}" android/app/build/outputs/apk/release/*.apk --title "TOOLE build ${{ github.run_number }}" --notes "${{ github.sha }}" --prerelease
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env:
+          GH_TOKEN: ${{ github.token }}
