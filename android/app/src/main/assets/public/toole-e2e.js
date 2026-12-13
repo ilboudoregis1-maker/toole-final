@@ -141,6 +141,7 @@
     return r;
   }
   window.__e2eDec = decStr;
+  window.__e2eEnc = function (row, g) { return encRow(row, g); };
   async function walk(x) {
     if (Array.isArray(x)) { await Promise.all(x.map(walk)); return; }
     if (!x || typeof x !== "object") return;

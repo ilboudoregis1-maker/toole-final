@@ -14,11 +14,13 @@ dependencies {
     implementation project(':capacitor-mlkit-barcode-scanning')
     implementation project(':capacitor-app')
     implementation project(':capacitor-filesystem')
+    implementation project(':capacitor-geolocation')
     implementation project(':capacitor-push-notifications')
     implementation project(':capacitor-share')
     implementation project(':capawesome-capacitor-file-picker')
     implementation project(':whiteguru-capacitor-plugin-video-editor')
     implementation project(':capacitor-voice-recorder')
+    implementation project(':send-intent')
 
 }
 
