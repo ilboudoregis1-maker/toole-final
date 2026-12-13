@@ -157,36 +157,6 @@ window.snapRecStream=function(stream){
       if(actx&&actx.state!=='running')actx.resume();
       if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
     }catch(e){}},d)});
-    /* relance le son si le navigateur l'a mis en attente au moment du clic */
-    [150,600].forEach(function(d){setTimeout(function(){try{
-      if(actx&&actx.state!=='running')actx.resume();
-      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
-    }catch(e){}},d)});
-    /* relance le son si le navigateur l'a mis en attente au moment du clic */
-    [150,600].forEach(function(d){setTimeout(function(){try{
-      if(actx&&actx.state!=='running')actx.resume();
-      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
-    }catch(e){}},d)});
-    /* relance le son si le navigateur l'a mis en attente au moment du clic */
-    [150,600].forEach(function(d){setTimeout(function(){try{
-      if(actx&&actx.state!=='running')actx.resume();
-      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
-    }catch(e){}},d)});
-    /* relance le son si le navigateur l'a mis en attente au moment du clic */
-    [150,600].forEach(function(d){setTimeout(function(){try{
-      if(actx&&actx.state!=='running')actx.resume();
-      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
-    }catch(e){}},d)});
-    /* relance le son si le navigateur l'a mis en attente au moment du clic */
-    [150,600].forEach(function(d){setTimeout(function(){try{
-      if(actx&&actx.state!=='running')actx.resume();
-      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
-    }catch(e){}},d)});
-    /* relance le son si le navigateur l'a mis en attente au moment du clic */
-    [150,600].forEach(function(d){setTimeout(function(){try{
-      if(actx&&actx.state!=='running')actx.resume();
-      if(curA&&musicFile&&curA.paused)curA.play().catch(function(){});
-    }catch(e){}},d)});
     try{actx.createMediaStreamSource(stream).connect(mixDst)}catch(e){}
     events=[];window.snapEvents=events;evStart=performance.now();recOn=true;
     var out=new MediaStream(),vt=stream.getVideoTracks()[0];
@@ -223,7 +193,7 @@ function buildTray(){
   bar.appendChild(btn(svg(IC.mus,"#7fe3ff",18)+"Musique",function(){fi.click()}));
   bar.appendChild(btn(svg(IC.x,"#7fe3ff",18),function(){row.style.display="none"},"Fermer"));
   [].forEach.call(bar.children,function(b){if(b.textContent.indexOf("Effets")>-1)b.remove()});tray.appendChild(row);tray.appendChild(bar);tray.appendChild(fi);cam.appendChild(tray)}
-setInterval(buildTray,700);
+setInterval(function(){buildTray();var t=document.getElementById("snapTray");if(t)t.style.display=recOn?"none":"flex"},300);
 })();
 
 /* TÕÕLé — Studio vidéo : caméra réelle + montage spécial (stickers, texte, musique, filtres)

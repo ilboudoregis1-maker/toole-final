@@ -1,6 +1,6 @@
 /* TÕÕLé : pendant la caméra ou le montage, aucune vidéo du fil ne doit rester audible */
 (function(){"use strict";var D=document;
-var OV="#tzEd,#tzCam,#snapTrim,#tvCap";
+var OV="#tcp,#tzEd,#tzCam,#snapTrim,#tvCap";
 setInterval(function(){
   var ov=D.querySelector(OV);
   if(!ov)return;
