@@ -47,3 +47,33 @@ function rep(){
 function run(){try{nouv();rep()}catch(e){}}
 setInterval(run,700);run();
 })();
+
+/* v3 : remplace le losange en scannant l'en-tête */
+(function(){
+var st=document.createElement("style");
+st.textContent=".tn-hide,.tn-hide::before,.tn-hide::after{background:none!important;background-image:none!important;content:none!important;box-shadow:none!important;filter:none!important;animation:none!important;border:0!important}.tn-hide>*{display:none!important}img.tn-hide,svg.tn-hide,canvas.tn-hide{display:none!important}";
+document.head.appendChild(st);
+function col(){return (getComputedStyle(document.documentElement).getPropertyValue("--main")||"").trim()||"#0a6cff"}
+function badge(){var c=col();return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 38 38" width="34" height="34" style="display:block"><rect width="38" height="38" rx="12" fill="'+c+'"/><path fill="#fff" d="M18 8l2.4 6.6L27 17l-6.6 2.4L18 26l-2.4-6.6L9 17l6.6-2.4z"/><path fill="#fff" fill-opacity=".9" d="M28 22l1 2.8 2.8 1-2.8 1L28 30l-1-3.2-2.8-1 2.8-1z"/></svg>'}
+function go(){
+  var hdr=document.querySelector("#scrList .hdr");if(!hdr)return;
+  if(hdr.querySelector("[data-tn3]"))return;
+  var W=innerWidth,hr=hdr.getBoundingClientRect();if(hr.width<50)return;
+  var all=hdr.querySelectorAll("*"),pick=null;
+  for(var i=0;i<all.length;i++){
+    var e=all[i];if(e.tagName==="BUTTON"&&/search|rech|menu|plus/i.test((e.getAttribute("aria-label")||"")))continue;
+    var r=e.getBoundingClientRect(),cx=(r.left+r.width/2)/W;
+    if(r.width<18||r.width>W*0.2||r.height<18)continue;
+    if(cx<0.5||cx>0.7)continue;
+    if((e.textContent||"").trim())continue;
+    pick=e;break;
+  }
+  if(!pick)return;
+  pick.classList.add("tn-hide");
+  var sp=document.createElement("span");sp.setAttribute("data-tn3","1");
+  sp.style.cssText="width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center";
+  sp.innerHTML=badge();
+  pick.parentNode.insertBefore(sp,pick);
+}
+setInterval(function(){try{go()}catch(e){}},700);
+})();
