@@ -9,8 +9,8 @@ function ME(){try{if(typeof me==="function")return me()}catch(e){}try{return ses
 async function A(path,opt){var r=await api(path,opt||{});if(r&&typeof r.json==="function"){try{r=await r.json()}catch(e){r=null}}return r}
 async function state(){
 var u=ME();
-var acc=await A("/rest/v1/business_accounts?select=shop_name&user_id=eq."+u);
-if(acc&&acc.length)return{k:"actif",n:acc[0].shop_name};
+var acc=await A("/rest/v1/business_accounts?select=shop_name,localite&user_id=eq."+u);
+if(acc&&acc.length)return{k:"actif",n:acc[0].shop_name,loc:acc[0].localite||""};
 var rq=await A("/rest/v1/business_requests?select=statut,shop_name&user_id=eq."+u+"&order=created_at.desc&limit=1");
 if(rq&&rq.length)return{k:rq[0].statut,n:rq[0].shop_name};
 return{k:"aucun"}}
@@ -25,11 +25,31 @@ var nm=n.value.trim();if(nm.length<2){er.textContent="Donne un nom à ta boutiqu
 go.disabled=true;er.textContent="";
 try{await A("/rest/v1/business_requests",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({user_id:ME(),shop_name:nm,description:d.value.trim()||null})});draw({k:"en_attente",n:nm})}
 catch(e){go.disabled=false;er.textContent=/duplicate|23505|une_ouverte/i.test(String(e&&e.message))?"Tu as déjà une demande en attente.":"Envoi impossible. Réessaie."}}}
+function locBlock(s){
+var w=E("div","margin-top:12px;padding-top:12px;border-top:1px solid rgba(128,128,128,.3)");
+var cur=E("div","font-size:13px;opacity:.85;margin-top:4px",s.loc?"📍 "+esc(s.loc):"Aucune localité enregistrée");
+var inp=E("input",INP);inp.maxLength=80;inp.placeholder="Ville, quartier (ex. Ouaga 2000)";inp.value=s.loc||"";
+var sv=E("button",BTN,"Enregistrer par nom");sv.type="button";
+var gp=E("button",BTN,"📍 Utiliser ma position GPS");gp.type="button";
+var er=E("div","font-size:13px;color:#e5484d;margin-top:8px");
+async function saveLoc(body,msg){
+ try{await A("/rest/v1/business_accounts?user_id=eq."+ME(),{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(body)});cur.textContent=msg;er.textContent=""}
+ catch(e){er.textContent="Enregistrement impossible. Réessaie."}
+}
+sv.onclick=function(){var v=inp.value.trim();if(v.length<2){er.textContent="Écris une ville ou un quartier.";return}saveLoc({localite:v,lat:null,lng:null},"📍 "+v)};
+gp.onclick=async function(){gp.disabled=true;er.textContent="";
+ try{var p=await window.TooleLoc.get();await saveLoc({lat:p.lat,lng:p.lng,localite:inp.value.trim()||s.loc||null},"📍 Position GPS enregistrée")}
+ catch(e){er.textContent="Active la localisation puis réessaie."}
+ gp.disabled=false};
+w.appendChild(E("div","font-weight:800;font-size:14px","Localité de la boutique"));
+w.appendChild(cur);w.appendChild(inp);w.appendChild(sv);w.appendChild(gp);w.appendChild(er);
+BOX.appendChild(w);
+}
 function draw(s){
 BOX.innerHTML="";
 BOX.appendChild(E("div","font-weight:800;font-size:16px;margin-bottom:6px",ic("store",18)+"Compte business"));
 var m=E("div","font-size:14px;opacity:.85;line-height:1.4");BOX.appendChild(m);
-if(s.k==="actif"){m.innerHTML=ic("check",16)+"Compte business actif : <b>"+esc(s.n)+"</b>";return}
+if(s.k==="actif"){m.innerHTML=ic("check",16)+"Compte business actif : <b>"+esc(s.n)+"</b>";locBlock(s);return}
 if(s.k==="en_attente"){m.innerHTML=ic("clock",16)+"Demande envoyée pour « <b>"+esc(s.n)+"</b> ». Elle sera traitée prochainement.";return}
 m.textContent=s.k==="refusee"?"Ta dernière demande a été refusée. Tu peux en faire une nouvelle.":"Ouvre ta boutique sur TÕÕLé : présente tes produits et reçois des commandes.";
 BOX.appendChild(E("div","margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(245,165,36,.14);border:1px solid rgba(245,165,36,.5);font-size:13px;line-height:1.45;text-align:left","<b>💳 Boutique payante</b><br>L’ouverture d’une boutique est payante : <b>1000 FCFA</b>, à régler une fois ta demande traitée."));var b=E("button",BTN,s.k==="refusee"?"Faire une nouvelle demande":"Créer un compte business");b.type="button";BOX.appendChild(b);

@@ -35,7 +35,7 @@ var t=th(),b=shell("Boutiques",ovClose);window.__tbizHost=b;
 var q=E("input",INP(t)+";margin-top:0;margin-bottom:12px;border-radius:24px;padding:12px 18px");q.placeholder="Rechercher une boutique";
 var L=E("div","","<p style='opacity:.7'>Chargement…</p>");b.appendChild(q);b.appendChild(L);
 var rows=[],cnt={};
-try{rows=await A("/rest/v1/business_accounts?select=user_id,shop_name,description,avant_jusqua&order=created_at.desc&limit=100")}catch(e){rows=null}
+try{rows=await A("/rest/v1/business_accounts?select=user_id,shop_name,description,avant_jusqua,localite&order=created_at.desc&limit=100")}catch(e){rows=null}
 if(!Array.isArray(rows)){L.innerHTML="<p>Impossible de charger les boutiques.</p>";return}
 try{var PC=await A("/rest/v1/business_products?select=owner_id&active=eq.true&limit=1000");if(Array.isArray(PC))PC.forEach(function(x){cnt[x.owner_id]=(cnt[x.owner_id]||0)+1})}catch(e){}
 var now=Date.now();
@@ -47,7 +47,7 @@ a.forEach(function(r){var c=E("div","display:flex;gap:12px;align-items:center;pa
 c.appendChild(ava(r.shop_name,56,24,"linear-gradient(135deg,#00c2e0,#2f6fe0)"));
 var n=cnt[r.user_id]||0;
 var tags=(feat(r)?"<span style='font-size:11px;font-weight:800;color:#b86e00;background:#fff3d6;border-radius:10px;padding:2px 8px;margin-left:6px'>⭐ À la une</span>":"")+(r.user_id===ME()?"<span style='font-size:11px;font-weight:800;color:#2f6fe0;margin-left:6px'>Ma boutique</span>":"");
-var inf=E("div","flex:1;min-width:0","<div style='font-weight:800;font-size:16px'>"+esc(r.shop_name)+tags+"</div>"+(r.description?"<div style='"+CLAMP+"-webkit-line-clamp:2;font-size:13px;color:"+t.sub+";margin-top:3px'>"+esc(r.description)+"</div>":"")+"<div style='font-size:12px;color:"+t.sub+";margin-top:4px'>"+n+" produit"+(n>1?"s":"")+"</div>");
+var inf=E("div","flex:1;min-width:0","<div style='font-weight:800;font-size:16px'>"+esc(r.shop_name)+tags+"</div>"+(r.description?"<div style='"+CLAMP+"-webkit-line-clamp:2;font-size:13px;color:"+t.sub+";margin-top:3px'>"+esc(r.description)+"</div>":"")+(r.localite?"<div style='font-size:12px;color:"+t.sub+";margin-top:2px'>📍 "+esc(r.localite)+"</div>":"")+"<div style='font-size:12px;color:"+t.sub+";margin-top:4px'>"+n+" produit"+(n>1?"s":"")+"</div>");
 c.appendChild(inf);c.appendChild(E("div","font-size:22px;color:"+t.sub,"›"));
 c.onclick=function(){shopView(r,false)};L.appendChild(c)})}
 q.oninput=draw;draw()}
@@ -57,7 +57,7 @@ var t=th(),mine=s.user_id===ME(),b=shell(s.shop_name,function(){own?ovClose():li
 var hd=E("div","display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;background:linear-gradient(135deg,#00c2e0,#2f6fe0);color:#fff");
 hd.appendChild(ava(s.shop_name,64,28,"rgba(255,255,255,.22)"));
 var cn=E("div","font-size:12px;opacity:.9;margin-top:4px","");
-var hi=E("div","flex:1;min-width:0","<div style='font-weight:800;font-size:19px'>"+esc(s.shop_name)+"</div>"+(s.description?"<div style='"+CLAMP+"-webkit-line-clamp:unset;white-space:pre-line;font-size:13px;opacity:.92;margin-top:3px'>"+esc(s.description)+"</div>":""));
+var hi=E("div","flex:1;min-width:0","<div style='font-weight:800;font-size:19px'>"+esc(s.shop_name)+"</div>"+(s.description?"<div style='"+CLAMP+"-webkit-line-clamp:unset;white-space:pre-line;font-size:13px;opacity:.92;margin-top:3px'>"+esc(s.description)+"</div>":"")+(s.localite?"<div style='font-size:12px;opacity:.92;margin-top:3px'>📍 "+esc(s.localite)+"</div>":""));
 hi.appendChild(cn);hd.appendChild(hi);b.appendChild(hd);
 if(mine){var ad=E("button",BTN,ic("plus",18)+"Ajouter un produit");ad.type="button";ad.onclick=function(){addView(s,own)};b.appendChild(ad)}
 var L=E("div","margin-top:14px","<p style='opacity:.7'>Chargement…</p>");b.appendChild(L);
