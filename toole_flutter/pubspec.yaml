@@ -1,0 +1,13 @@
+name: toole_flutter
+description: TÕÕLé
+publish_to: none
+version: 3.1.0+164
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  shared_preferences: ^2.2.0
+flutter:
+  uses-material-design: true

@@ -1,0 +1,38 @@
+name: flutter
+on:
+  push:
+    branches: [flutter]
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'CNS' }}
+      KEY_PASS: ${{ secrets.KEY_PASS }}
+      G: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: echo "$KEYSTORE_B64" | base64 -d > $HOME/cns.keystore
+      - name: Projet
+        working-directory: toole_flutter
+        run: |
+          flutter create --org com.cns --project-name toole_flutter --platforms android .
+          cp app/main.dart lib/main.dart
+          rm -rf test
+          python3 patch.py
+      - name: Build
+        working-directory: toole_flutter
+        run: flutter build apk --release --build-number 164 --build-name 3.1.0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: toole-flutter
+          path: toole_flutter/build/app/outputs/flutter-apk/app-release.apk
