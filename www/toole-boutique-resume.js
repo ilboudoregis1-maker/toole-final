@@ -17,7 +17,7 @@ function card(c,names,last){
   var buyer=c.buyer_id===ME(),other=buyer?c.seller_id:c.buyer_id,lm=last[c.id]||null;
   var tag=buyer?L("Achat","Buying"):L("Vente","Selling");
   var col=buyer?"#2563eb":"#16a34a";
-  return '<button type="button" data-open="1" style="display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;border:0;background:transparent;color:inherit;padding:10px 4px;border-top:1px solid rgba(128,128,128,.18)">'
+  return '<button type="button" data-open="1" data-cid="'+c.id+'" style="display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;border:0;background:transparent;color:inherit;padding:10px 4px;border-top:1px solid rgba(128,128,128,.18)">'
    +'<div style="width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;font-weight:800">'+esc(ini(names[other]))+'</div>'
    +'<div style="min-width:0;flex:1">'
    +'<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(names[other]||L("Contact","Contact"))+'</b>'

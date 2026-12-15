@@ -105,7 +105,7 @@ L.innerHTML="";
 r.forEach(function(c){var buyer=c.buyer_id===ME(),other=buyer?c.seller_id:c.buyer_id,lm=LM[c.id];
 var b=E("button","display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;text-align:left;border:1px solid #e2e8f0;background:#fff;color:#0f172a;border-radius:16px;padding:12px",
 "<div style='width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;font-weight:800'>"+esc(ini(nm(other)))+"</div><div style='min-width:0;flex:1'><div style='display:flex;justify-content:space-between;gap:8px'><b style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+esc(nm(other))+"</b><span style='font-size:11px;color:#64748b;flex:none'>"+esc(hm((lm||c).created_at))+"</span></div><div style='font-size:12px;color:#2563eb;font-weight:700'>"+(buyer?"Achat":"Vente")+" · "+esc(c.product_name)+" · "+fmt(c.price)+"</div><div style='font-size:13px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'>"+esc(lm?lm.body:"Aucun message")+"</div></div>");b.type="button";
-b.onclick=function(){if(b.__lp){b.__lp=0;return}o.remove();openConv(c,list)};
+b.setAttribute("data-cid",c.id);b.onclick=function(){if(b.__lp){b.__lp=0;return}o.remove();openConv(c,list)};
 var tm;
 function ask(){b.__lp=1;
 var d=E("div","position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px","");
