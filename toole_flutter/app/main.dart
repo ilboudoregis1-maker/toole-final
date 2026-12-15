@@ -7,6 +7,13 @@ const kUrl = 'https://jbjeqxubpqqypysfsubd.supabase.co';
 const kKey = 'sb_publishable_bYKnve2bIrsZu1XG_g-syw_8CnA8qPR';
 const kBlue = Color(0xFF1F7BFF);
 
+String ph2e(String v) {
+  var d = v.replaceAll(RegExp(r'[^0-9]'), '');
+  if (d.length == 8) d = '226$d';
+  if (d.length < 8) throw 'Numéro invalide';
+  return '$d@phone.tooole.app';
+}
+
 class Api {
   static String? token;
   static String? uid;
@@ -164,7 +171,17 @@ class _LoginState extends State<Login> {
       busy = true;
       err = null;
     });
-    final r = await Api.login(e.text.trim(), p.text);
+    String mail;
+    try {
+      mail = ph2e(e.text);
+    } catch (_) {
+      setState(() {
+        err = 'Numéro invalide';
+        busy = false;
+      });
+      return;
+    }
+    final r = await Api.login(mail, p.text);
     if (!mounted) return;
     if (r == null) {
       widget.onOk();
@@ -186,7 +203,7 @@ class _LoginState extends State<Login> {
             const Text('TÕÕLé', style: TextStyle(fontSize: 40, fontWeight: FontWeight.w900, color: kBlue)),
             const Text('Toujours plus proche de vous', style: TextStyle(color: Colors.black54)),
             const SizedBox(height: 32),
-            TextField(controller: e, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email', border: OutlineInputBorder())),
+            TextField(controller: e, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Numéro de téléphone', border: OutlineInputBorder())),
             const SizedBox(height: 12),
             TextField(controller: p, obscureText: true, decoration: const InputDecoration(labelText: 'Mot de passe', border: OutlineInputBorder())),
             if (err != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(err!, style: const TextStyle(color: Colors.red))),
