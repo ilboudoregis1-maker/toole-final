@@ -514,7 +514,7 @@ if(!V.__lg){V.__lg=1;["loadstart","loadedmetadata","loadeddata","canplay","seeke
 if(!window.__tcpErr){window.__tcpErr=1;window.addEventListener("error",function(e){L("ERR "+e.message)});window.addEventListener("unhandledrejection",function(e){L("REJET "+((e.reason&&e.reason.message)||e.reason))})}
 V.onseeked=V.onloadeddata=V.oncanplay=function(){draw()};
 V.onerror=function(){var e=V.error;toast("Lecture impossible pour ce clip (code "+(e?e.code:"?")+")",5000)};
-addFile(f,true).catch(function(e){L("ERR addFile: "+((e&&e.message)||e))})}
+(window.__tprep?window.__tprep(f):Promise.resolve(f)).then(function(g){return addFile(g||f,true)}).catch(function(e){L("ERR addFile: "+((e&&e.message)||e))})}
 catch(e){L("ERR mine: "+((e&&e.message)||e))}}
 setInterval(function(){if(window.tooleEdit!==mine){ORIG=window.tooleEdit;window.tooleEdit=mine}},800);
 })();
