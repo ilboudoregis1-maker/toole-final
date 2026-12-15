@@ -264,8 +264,8 @@ function addBtns(){
     b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var p=peerObj();if(!p||!p.id){say(L("Ouvre une discussion","Open a chat"));return}startCall(p,video)});
     return b;
   }
-  h.appendChild(mk(false,L("Appel vocal","Voice call"),PHONE));
-  h.appendChild(mk(true,L("Appel vidéo","Video call"),CAM));
+  /* appel retiré */
+  /* appel retiré */
 }
 
 /* ---------- écran Appels (onglet) ---------- */
