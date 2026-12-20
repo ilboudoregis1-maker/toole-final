@@ -404,7 +404,28 @@
         upd();
       }).observe(sc, { attributes: true, attributeFilter: ["class"] });
     });
-    var n = 0, t = setInterval(function () { if (buildEntry() || ++n > 60) clearInterval(t); }, 700);
+    /* entrée dans le menu « 3 points » des discussions (privée et groupe) */
+    var armed = 0;
+    D.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest && e.target.closest("#rqMore,#gMenu");
+      if (b) armed = Date.now();
+    }, true);
+    new MutationObserver(function (ms) {
+      if (!armed || Date.now() - armed > 1500) return;
+      ms.forEach(function (m) {
+        [].forEach.call(m.addedNodes, function (n) {
+          if (n.nodeType !== 1) return;
+          var sht = n.classList && n.classList.contains("sht") ? n : (n.querySelector && n.querySelector(".sht"));
+          if (!sht) return;
+          var sh = sht.parentNode; if (!sh || sh.querySelector("#tca-menu-btn")) return;
+          var b = D.createElement("button"); b.className = "sa"; b.id = "tca-menu-btn"; b.type = "button";
+          b.textContent = "✨ Animations et effets";
+          b.onclick = function () { try { if (typeof closeSheet === "function") closeSheet(); } catch (e) { } setTimeout(openPage, 120); };
+          var cc = sh.querySelector(".sa.cc"); if (cc) sh.insertBefore(b, cc); else sh.appendChild(b);
+          armed = 0;
+        });
+      });
+    }).observe(D.body, { childList: true, subtree: true });
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
   window.toolAnim = { style: function (v) { if (v && NAME[v]) { s("toole_anim_style", v); attr(); } return style(); }, fx: function (k) { fire(k, true); }, open: openPage };
