@@ -163,6 +163,7 @@
       if (!isMe(el)) { vib(6); if (near[c.id] === false) { unread++; badge(); } }
       if (calm) { var t = textOf(el); if (t) { var f = fxFor(t); if (f) fire(f); } }
     });
+    bgPulse();
   }
   function queue(c) {
     if (!c || queued[c.id]) return; queued[c.id] = 1;
@@ -208,10 +209,10 @@
     clearTimeout(layerTimer);
     layerTimer = setTimeout(function () { L.innerHTML = ""; }, 5200);
   }
-  function burstAt(x, y, emo) {
-    if (!fxOn()) return;
+  function burstAt(x, y, emo, force, cnt) {
+    if (!force && !fxOn()) return;
     var L = D.createElement("div"); L.className = "tca-burst"; D.body.appendChild(L);
-    var n = LITE ? 6 : 11;
+    var n = cnt || (LITE ? 6 : 11);
     for (var i = 0; i < n; i++) {
       var p = D.createElement("i"), a = rnd(-Math.PI * .95, -Math.PI * .05), r = rnd(80, 170);
       p.textContent = emo; p.style.left = x + "px"; p.style.top = y + "px";
@@ -248,7 +249,7 @@
     }
     var sb = t.closest("#scrChat .bar button, #scrGroup .bar button");
     if (sb && (/send/i.test(sb.id) || /envoy|send/i.test(sb.getAttribute("aria-label") || "")) && on()) {
-      vib(10); sb.classList.remove("tca-fly"); void sb.offsetWidth; sb.classList.add("tca-fly");
+      vib(10); bgPulse(); sb.classList.remove("tca-fly"); void sb.offsetWidth; sb.classList.add("tca-fly");
       setTimeout(function () { sb.classList.remove("tca-fly"); }, 800);
     }
   }, true);
@@ -282,7 +283,173 @@
     try { c.scrollTo({ top: c.scrollHeight, behavior: "smooth" }); } catch (e) { c.scrollTop = c.scrollHeight; }
     unread = 0; badge();
   });
-  D.addEventListener("scroll", function (e) { var t = e.target; if (t && (t.id === "chat" || t.id === "gMsgs")) upd(); }, true);
+  D.addEventListener("scroll", function (e) { var t = e.target; if (t && (t.id === "chat" || t.id === "gMsgs")) { upd(); parallax(t); } }, true);
+
+  /* ================= FOND ANIMÉ ================= */
+  var BG = [
+    ["none", "Aucun", "Fond classique", "🚫"],
+    ["bubbles", "Bulles", "Bulles qui montent", "🫧"],
+    ["aurora", "Aurore", "Lueurs qui ondulent", "🌌"],
+    ["stars", "Étoiles", "Ciel qui scintille", "✨"],
+    ["fireflies", "Lucioles", "Points lumineux", "🪲"],
+    ["snow", "Neige", "Flocons légers", "❄️"]
+  ];
+  var BGN = {}; BG.forEach(function (a) { BGN[a[0]] = a[1]; });
+  function bgType() { var v = g("toole_anim_bg", "bubbles"); return BGN[v] ? v : "bubbles"; }
+  function bgCount(base) { var f = inten() === "soft" ? .6 : inten() === "strong" ? 1.4 : 1; return Math.max(3, Math.round(base * f * (LITE ? .55 : 1))); }
+  function sv(e, k, v) { e.style.setProperty(k, v); }
+  function fillBg(L, type, H) {
+    L.innerHTML = ""; L.setAttribute("data-bg", type); sv(L, "--H", (H || 700) + "px");
+    if (type === "none") return;
+    var w = D.createElement("div"); w.className = "in"; L.appendChild(w);
+    var i, e, n;
+    if (type === "aurora") {
+      var C = ["53,160,255", "155,93,229", "6,214,160"];
+      for (i = 0; i < 3; i++) { e = D.createElement("i"); sv(e, "--c", C[i]); sv(e, "--dl", (-i * 5) + "s"); sv(e, "--x", (i * 30 - 12) + "%"); sv(e, "--d", (15 + i * 4) + "s"); w.appendChild(e); }
+      return;
+    }
+    n = bgCount({ bubbles: 13, stars: 28, fireflies: 14, snow: 26 }[type] || 12);
+    for (i = 0; i < n; i++) {
+      e = D.createElement("i");
+      sv(e, "--x", rnd(0, 96).toFixed(1) + "%"); sv(e, "--dl", (-rnd(0, 16)).toFixed(1) + "s");
+      if (type === "bubbles") { sv(e, "--s", rnd(18, 70).toFixed(0) + "px"); sv(e, "--d", rnd(9, 17).toFixed(1) + "s"); sv(e, "--sw", rnd(14, 38).toFixed(0) + "px"); }
+      else if (type === "stars") { sv(e, "--s", rnd(2, 4.5).toFixed(1) + "px"); sv(e, "--y", rnd(0, 98).toFixed(1) + "%"); sv(e, "--d", rnd(1.8, 4.5).toFixed(1) + "s"); }
+      else if (type === "fireflies") {
+        sv(e, "--s", rnd(4, 8).toFixed(1) + "px"); sv(e, "--y", rnd(4, 94).toFixed(1) + "%"); sv(e, "--d", rnd(6, 12).toFixed(1) + "s");
+        ["--a", "--b", "--c", "--e"].forEach(function (k) { sv(e, k, rnd(-90, 90).toFixed(0) + "px"); });
+      } else if (type === "snow") { sv(e, "--s", rnd(4, 9).toFixed(1) + "px"); sv(e, "--d", rnd(7, 14).toFixed(1) + "s"); sv(e, "--sw", rnd(10, 30).toFixed(0) + "px"); }
+      w.appendChild(e);
+    }
+    if (type === "stars") w.appendChild(D.createElement("u"));
+  }
+  var bgL = D.createElement("div"); bgL.id = "tca-bg"; bgL.className = "tcb"; var bgKey = "";
+  function placeBg() {
+    var c = activeBox(), t = bgType();
+    if (!c || !on() || t === "none") { bgL.style.display = "none"; return; }
+    var r = c.getBoundingClientRect();
+    if (r.height < 60) { bgL.style.display = "none"; return; }
+    bgL.style.display = "block";
+    bgL.style.left = r.left + "px"; bgL.style.top = r.top + "px"; bgL.style.width = r.width + "px"; bgL.style.height = r.height + "px";
+    var key = t + "|" + inten();
+    if (key !== bgKey) { bgKey = key; fillBg(bgL, t, r.height); } else sv(bgL, "--H", r.height + "px");
+  }
+  function bgPulse() {
+    if (!on() || bgL.style.display !== "block") return;
+    var t = bgType(), w = bgL.firstChild; if (!w) return;
+    if (t === "bubbles") {
+      for (var i = 0; i < (LITE ? 3 : 6); i++) {
+        var e = D.createElement("i"); e.className = "p";
+        sv(e, "--x", rnd(0, 94).toFixed(1) + "%"); sv(e, "--s", rnd(16, 44).toFixed(0) + "px"); sv(e, "--d", rnd(2.4, 3.6).toFixed(1) + "s");
+        sv(e, "--dl", (i * .08).toFixed(2) + "s"); sv(e, "--sw", rnd(10, 26).toFixed(0) + "px");
+        w.appendChild(e); (function (x) { setTimeout(function () { if (x.parentNode) x.parentNode.removeChild(x); }, 4200); })(e);
+      }
+    } else { bgL.classList.remove("flash"); void bgL.offsetWidth; bgL.classList.add("flash"); }
+  }
+  var pxq = 0;
+  function parallax(c) {
+    if (pxq || bgL.style.display !== "block") return; pxq = 1;
+    requestAnimationFrame(function () { pxq = 0; var w = bgL.firstChild; if (w) w.style.transform = "translate3d(0," + ((c.scrollTop * .12) % 120).toFixed(1) + "px,0)"; });
+  }
+  D.addEventListener("visibilitychange", function () { bgL.classList.toggle("paused", D.hidden); });
+
+  /* ================= JEU : éclater les bulles ================= */
+  var G = null;
+  function best() { return parseInt(g("toole_anim_best", "0"), 10) || 0; }
+  function canShare() { return !!activeBox(); }
+  function playGame() {
+    if (G) return;
+    var el = D.createElement("div"); el.id = "tcg";
+    el.innerHTML = '<div class="hud"><button type="button" class="x" aria-label="Fermer">✕</button><div class="sc"><b>0</b><small>points</small></div><div class="cb"></div><div class="bs">Record ' + best() + '</div></div><div class="tm"><i></i></div><div class="field"></div><div class="cd"></div>';
+    D.body.appendChild(el); void el.offsetWidth; el.classList.add("open");
+    var f = el.querySelector(".field"); sv(f, "--H", innerHeight + "px");
+    G = { el: el, f: f, score: 0, combo: 0, pops: 0, on: false, t0: 0, next: 0, timers: [], raf: 0 };
+    var me = G;
+    el.querySelector(".x").onclick = function () { stopGame(me); closeGame(me); };
+    var cd = el.querySelector(".cd"), n = 3;
+    (function tick() {
+      if (G !== me) return;
+      if (n === 0) { cd.textContent = "Go !"; cd.classList.remove("hop"); void cd.offsetWidth; cd.classList.add("hop"); me.timers.push(setTimeout(function () { if (cd.parentNode) cd.parentNode.removeChild(cd); }, 600)); startRound(me); return; }
+      cd.textContent = n; cd.classList.remove("hop"); void cd.offsetWidth; cd.classList.add("hop"); vib(8); n--;
+      me.timers.push(setTimeout(tick, 750));
+    })();
+  }
+  function startRound(me) {
+    me.on = true; me.t0 = Date.now(); me.next = me.t0 + 200;
+    me.f.addEventListener("pointerdown", function (e) { onTap(me, e); });
+    var DUR = 30000, tm = me.el.querySelector(".tm i");
+    (function loop() {
+      if (G !== me || !me.on) return;
+      var now = Date.now(), p = (now - me.t0) / DUR;
+      if (p >= 1) { tm.style.transform = "scaleX(0)"; endGame(me); return; }
+      tm.style.transform = "scaleX(" + (1 - p).toFixed(3) + ")";
+      if (now >= me.next) { spawn(me, p); me.next = now + (640 - 360 * p) * rnd(.7, 1.2); }
+      me.raf = requestAnimationFrame(loop);
+    })();
+  }
+  function spawn(me, p) {
+    var r = Math.random(), kind = r < .08 ? "gold" : (r < .16 ? "bomb" : "n");
+    var sz = kind === "gold" ? 60 : (kind === "bomb" ? 62 : rnd(58, 108));
+    var b = D.createElement("div"), s2 = D.createElement("s");
+    b.className = "b " + kind; b.dataset.k = kind;
+    b.style.width = b.style.height = sz + "px"; b.style.bottom = (-sz) + "px"; b.style.left = rnd(4, Math.max(10, innerWidth - sz - 4)).toFixed(0) + "px";
+    var d = rnd(3.6, 5.6) * (1 - .38 * p); if (kind === "gold") d *= .72;
+    b.style.animationDuration = d.toFixed(2) + "s";
+    if (kind === "n") sv(s2, "--h", (Math.random() * 360) | 0);
+    s2.textContent = kind === "gold" ? "⭐" : (kind === "bomb" ? "💣" : "");
+    b.appendChild(s2);
+    b.addEventListener("animationend", function () { if (b.parentNode) b.parentNode.removeChild(b); });
+    me.f.appendChild(b);
+  }
+  function hudUp(me) {
+    me.el.querySelector(".sc b").textContent = me.score;
+    var mult = Math.min(4, 1 + Math.floor(me.combo / 5));
+    me.el.querySelector(".cb").textContent = me.combo >= 5 ? "×" + mult + " · série " + me.combo : "";
+  }
+  function onTap(me, e) {
+    if (G !== me || !me.on) return;
+    var b = e.target.closest && e.target.closest(".b");
+    if (!b) { if (me.combo) { me.combo = 0; hudUp(me); } return; }
+    if (b.classList.contains("dead")) return; b.classList.add("dead"); b.style.animationPlayState = "paused";
+    var k = b.dataset.k, mult = Math.min(4, 1 + Math.floor(me.combo / 5)), pts = k === "gold" ? 5 : (k === "bomb" ? -3 : 1);
+    if (pts > 0) { me.combo++; pts *= mult; me.pops++; } else { me.combo = 0; me.el.classList.remove("sh"); void me.el.offsetWidth; me.el.classList.add("sh"); }
+    me.score = Math.max(0, me.score + pts);
+    var r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var fl = D.createElement("div"); fl.className = "fl" + (pts < 0 ? " neg" : ""); fl.textContent = (pts > 0 ? "+" : "") + pts;
+    fl.style.left = cx + "px"; fl.style.top = cy + "px"; me.el.appendChild(fl); setTimeout(function () { if (fl.parentNode) fl.parentNode.removeChild(fl); }, 850);
+    burstAt(cx, cy, k === "bomb" ? "💥" : (k === "gold" ? "⭐" : "🫧"), true, 7);
+    vib(k === "bomb" ? 25 : 6);
+    b.firstChild.classList.add("pop"); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 280);
+    hudUp(me);
+  }
+  function stopGame(me) { me.on = false; cancelAnimationFrame(me.raf); me.timers.forEach(clearTimeout); }
+  function closeGame(me) {
+    if (G !== me) return; G = null; var el = me.el; el.classList.remove("open");
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+    var bs = D.querySelector("#tca-page .tca-best"); if (bs) bs.textContent = "Record : " + best() + " · 30 secondes";
+  }
+  function shareScore(n) {
+    var sc = D.getElementById("scrChat"), inp = null;
+    if (sc && !sc.classList.contains("hide")) inp = D.getElementById("txt");
+    else inp = D.querySelector("#scrGroup .bar input,#scrGroup .bar textarea,#scrGroup .bar [contenteditable]");
+    if (!inp) return false;
+    var txt = "🫧 J’ai éclaté " + n + " points aux bulles en 30 s ! Tu peux faire mieux ?";
+    try { if ("value" in inp) inp.value = txt; else inp.textContent = txt; inp.dispatchEvent(new Event("input", { bubbles: true })); inp.focus(); } catch (e) { return false; }
+    return true;
+  }
+  function endGame(me) {
+    stopGame(me);
+    var sc = me.score, bst = best(), rec = sc > bst; if (rec) s("toole_anim_best", String(sc));
+    me.f.innerHTML = "";
+    var title = sc < 10 ? "Échauffement 🙂" : sc < 25 ? "Pas mal ! 👍" : sc < 45 ? "Excellent ! 🔥" : "Maître des bulles 🧙";
+    var e = D.createElement("div"); e.className = "end";
+    e.innerHTML = '<div class="card"><em>🫧</em><h2>' + title + '</h2><div class="big">' + sc + '</div><p>' + (rec && sc > 0 ? "🏆 Nouveau record !" : "Record : " + bst) + " · " + me.pops + ' bulles éclatées</p><button type="button" class="pl">Rejouer</button>' + (canShare() ? '<button type="button" class="sh2">Envoyer mon score</button>' : "") + '<button type="button" class="cl">Fermer</button></div>';
+    me.el.appendChild(e);
+    e.querySelector(".pl").onclick = function () { closeGame(me); setTimeout(playGame, 360); };
+    var sb = e.querySelector(".sh2"); if (sb) sb.onclick = function () { if (shareScore(sc)) { closeGame(me); } };
+    e.querySelector(".cl").onclick = function () { closeGame(me); };
+    if (rec && sc > 0) fire("confetti", true);
+    vib(20);
+  }
 
   /* ================= PARAMÈTRES : page dédiée ================= */
   var page = null, mockTimers = [];
@@ -324,20 +491,27 @@
       '<div class="tca-top"><button type="button" class="tca-bk" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span>Animations des discussions</span></div>' +
       '<div class="tca-sc">' +
       '<div class="tca-prev"><div class="tca-mock"><div class="mh"><u></u><b>Aperçu en direct</b></div><div class="mb">' +
-      '<span class="tca-mb">Salut ! Tu es dispo ce soir ? 👋</span><span class="tca-mb me">Oui, on se retrouve à 19h 🔥</span><span class="tca-mb">Parfait, bravo 🎉</span></div>' +
+      '<span class="tca-mb">Salut ! Tu es dispo ce soir ? 👋</span><span class="tca-mb me">Oui, on se retrouve à 19h 🔥</span><span class="tca-mb">Parfait, bravo 🎉</span><div class="tcb mbg" id="tca-mbg"></div></div>' +
       '<div class="mi"><i>Écrire un message</i><u></u></div></div><button type="button" class="tca-play">▶ Rejouer l’aperçu</button></div>' +
       '<h3>Style d’entrée</h3><div class="tca-grid">' + cards + "</div>" +
+      '<h3>Fond animé</h3><div class="tca-grid">' + BG.map(function (a) { return '<button type="button" class="tca-c" data-bg="' + a[0] + '"><i>' + a[3] + "</i><b>" + a[1] + "</b><small>" + a[2] + "</small><em>✓</em></button>"; }).join("") + "</div>" +
       "<h3>Intensité</h3><div class=\"tca-seg\">" + ints + "</div>" +
       "<h3>Options</h3><div class=\"tca-box\">" + sw + "</div>" +
       "<h3>Essayer un effet plein écran</h3><div class=\"tca-try\">" + tries + "</div>" +
+      '<h3>Jeu</h3><div class="tca-game"><i>🫧</i><span><b>Éclater les bulles</b><small class="tca-best"></small></span><button type="button" class="tca-go">Jouer</button></div>' +
       '<button type="button" class="tca-reset">Rétablir les réglages par défaut</button><div style="height:calc(env(safe-area-inset-bottom,0px) + 28px)"></div></div>';
     D.body.appendChild(page);
+    try { if (window.toolFondPage) window.toolFondPage(page); } catch (e) { }
 
     page.querySelector(".tca-bk").addEventListener("click", closePage);
     page.querySelector(".tca-play").addEventListener("click", function () { vib(8); playMock(); });
     [].forEach.call(page.querySelectorAll("[data-st]"), function (b) {
       b.addEventListener("click", function () { s("toole_anim_style", b.dataset.st); if (!on()) { s("toole_anim", "1"); } sync(); vib(10); playMock(); });
     });
+    [].forEach.call(page.querySelectorAll("[data-bg]"), function (b) {
+      b.addEventListener("click", function () { s("toole_anim_bg", b.dataset.bg); if (!on()) s("toole_anim", "1"); sync(); vib(10); });
+    });
+    page.querySelector(".tca-go").addEventListener("click", function () { vib(10); playGame(); });
     [].forEach.call(page.querySelectorAll("[data-in]"), function (b) {
       b.addEventListener("click", function () { s("toole_anim_int", b.dataset.in); sync(); vib(10); playMock(); });
     });
@@ -348,7 +522,7 @@
       b.addEventListener("click", function () { vib(10); fire(b.dataset.fx, true); });
     });
     page.querySelector(".tca-reset").addEventListener("click", function () {
-      ["toole_anim", "toole_anim_style", "toole_anim_int", "toole_anim_fx", "toole_anim_big", "toole_anim_casc", "toole_anim_down", "toole_anim_hap"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+      ["toole_anim", "toole_anim_style", "toole_anim_int", "toole_anim_fx", "toole_anim_big", "toole_anim_casc", "toole_anim_down", "toole_anim_hap", "toole_anim_bg"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
       sync(); vib(12); playMock();
     });
   }
@@ -357,7 +531,12 @@
     [].forEach.call(page.querySelectorAll("[data-st]"), function (b) { b.classList.toggle("on", b.dataset.st === style()); });
     [].forEach.call(page.querySelectorAll("[data-in]"), function (b) { b.classList.toggle("on", b.dataset.in === inten()); });
     [].forEach.call(page.querySelectorAll("input[data-k]"), function (i) { i.checked = flag(i.dataset.k); });
+    [].forEach.call(page.querySelectorAll("[data-bg]"), function (b) { b.classList.toggle("on", b.dataset.bg === bgType()); });
+    var mg = page.querySelector("#tca-mbg"), mbx = page.querySelector(".mb");
+    if (mg && mbx && page.style.display !== "none") fillBg(mg, on() ? bgType() : "none", mbx.clientHeight || 180);
+    var bs = page.querySelector(".tca-best"); if (bs) bs.textContent = "Record : " + best() + " · 30 secondes";
     page.classList.toggle("tca-off", !flag("toole_anim"));
+    placeBg();
   }
   function playMock() {
     if (!page) return;
@@ -392,7 +571,10 @@
 
   /* ================= démarrage ================= */
   function start() {
-    D.body.appendChild(btn); badge();
+    D.body.appendChild(btn); D.body.appendChild(bgL); badge();
+    window.addEventListener("resize", placeBg);
+    ["chat", "gMsgs"].forEach(function (id) { var c = D.getElementById(id); if (c && window.ResizeObserver) new ResizeObserver(placeBg).observe(c); });
+    setTimeout(placeBg, 400);
     ["chat", "gMsgs"].forEach(function (id) {
       var c = D.getElementById(id); if (!c) return;
       new MutationObserver(function () { queue(c); }).observe(c, { childList: true });
@@ -401,7 +583,7 @@
       var sc = D.getElementById(id); if (!sc) return;
       new MutationObserver(function () {
         if (sc.classList.contains("hide")) { var S = ST[id === "scrChat" ? "chat" : "gMsgs"]; if (S) { S.init = false; S.key = ""; } unread = 0; badge(); }
-        upd();
+        upd(); placeBg();
       }).observe(sc, { attributes: true, attributeFilter: ["class"] });
     });
     /* entrée dans le menu « 3 points » des discussions (privée et groupe) */
@@ -422,11 +604,15 @@
           b.textContent = "✨ Animations et effets";
           b.onclick = function () { try { if (typeof closeSheet === "function") closeSheet(); } catch (e) { } setTimeout(openPage, 120); };
           var cc = sh.querySelector(".sa.cc"); if (cc) sh.insertBefore(b, cc); else sh.appendChild(b);
+          var gb = D.createElement("button"); gb.className = "sa"; gb.id = "tca-game-btn"; gb.type = "button";
+          gb.textContent = "🎮 Jeu : éclater les bulles";
+          gb.onclick = function () { try { if (typeof closeSheet === "function") closeSheet(); } catch (e) { } setTimeout(playGame, 150); };
+          sh.insertBefore(gb, cc || null);
           armed = 0;
         });
       });
     }).observe(D.body, { childList: true, subtree: true });
   }
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start); else start();
-  window.toolAnim = { style: function (v) { if (v && NAME[v]) { s("toole_anim_style", v); attr(); } return style(); }, fx: function (k) { fire(k, true); }, open: openPage };
+  window.toolAnim = { style: function (v) { if (v && NAME[v]) { s("toole_anim_style", v); attr(); } return style(); }, fx: function (k) { fire(k, true); }, open: openPage, game: playGame };
 })();
