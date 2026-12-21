@@ -151,6 +151,7 @@
     u.knob.classList.toggle("on", playing || cur > 0 || dragging);
     u.dur.textContent = fmt(playing || cur > 0 || dragging ? cur : d);
     u.rate.textContent = rateLabel(getRate());
+    if (u.sl && !u.sl._drag) u.sl.value = Math.round(ratio * 1000);
   }
   /* applique un déplacement du curseur demandé avant que la durée soit connue */
   function applyPending(path) {
@@ -346,6 +347,30 @@
         try { UIS[path].pb.disabled = false; } catch (e2) { }
       }
     };
+    /* commandes : -10 s, curseur, +10 s */
+    var row = document.createElement("div"); row.className = "vctl";
+    var sl = document.createElement("input");
+    sl.type = "range"; sl.min = 0; sl.max = 1000; sl.value = 0; sl.setAttribute("aria-label", "Position");
+    function seek(f) {
+      ensure(path).then(function (e) {
+        var d = total(path, e.a), r = f(e.a, d);
+        if (d) e.a.currentTime = Math.max(0, Math.min(d - 0.05, r * d)); else e.pend = r;
+        paint(path);
+      }).catch(function (err) { fail(path, err); });
+    }
+    function skip(n) {
+      var b = document.createElement("span"); b.className = "vrate"; b.setAttribute("role", "button");
+      b.textContent = (n > 0 ? "+" : "-") + Math.abs(n) + " s";
+      b.onclick = function (ev) { ev.stopPropagation(); seek(function (a, d) { return d ? (a.currentTime + n) / d : 0; }); };
+      return b;
+    }
+    sl.oninput = function () { sl._drag = true; DRAG[path] = sl.value / 1000; paint(path); };
+    sl.onchange = function () { var r = sl.value / 1000; sl._drag = false; delete DRAG[path]; seek(function () { return r; }); };
+    row.appendChild(skip(-10)); row.appendChild(sl); row.appendChild(skip(10)); w.appendChild(row);
+    ["touchstart", "touchmove", "touchend", "pointerdown", "pointermove", "pointerup", "click"].forEach(function (n) {
+      row.addEventListener(n, function (ev) { ev.stopPropagation(); });
+    });
+    UIS[path].sl = sl;
     return w;
   };
 })();
