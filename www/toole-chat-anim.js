@@ -295,7 +295,7 @@
     ["snow", "Neige", "Flocons légers", "❄️"]
   ];
   var BGN = {}; BG.forEach(function (a) { BGN[a[0]] = a[1]; });
-  function bgType() { var v = g("toole_anim_bg", "bubbles"); return BGN[v] ? v : "bubbles"; }
+  function bgType() { var v = g("toole_anim_bg2", "none"); return BGN[v] ? v : "none"; }
   function bgCount(base) { var f = inten() === "soft" ? .6 : inten() === "strong" ? 1.4 : 1; return Math.max(3, Math.round(base * f * (LITE ? .55 : 1))); }
   function sv(e, k, v) { e.style.setProperty(k, v); }
   function fillBg(L, type, H) {
@@ -509,7 +509,7 @@
       b.addEventListener("click", function () { s("toole_anim_style", b.dataset.st); if (!on()) { s("toole_anim", "1"); } sync(); vib(10); playMock(); });
     });
     [].forEach.call(page.querySelectorAll("[data-bg]"), function (b) {
-      b.addEventListener("click", function () { s("toole_anim_bg", b.dataset.bg); if (!on()) s("toole_anim", "1"); sync(); vib(10); });
+      b.addEventListener("click", function () { s("toole_anim_bg2", b.dataset.bg); if (!on()) s("toole_anim", "1"); sync(); vib(10); });
     });
     page.querySelector(".tca-go").addEventListener("click", function () { vib(10); playGame(); });
     [].forEach.call(page.querySelectorAll("[data-in]"), function (b) {
@@ -522,7 +522,7 @@
       b.addEventListener("click", function () { vib(10); fire(b.dataset.fx, true); });
     });
     page.querySelector(".tca-reset").addEventListener("click", function () {
-      ["toole_anim", "toole_anim_style", "toole_anim_int", "toole_anim_fx", "toole_anim_big", "toole_anim_casc", "toole_anim_down", "toole_anim_hap", "toole_anim_bg"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
+      ["toole_anim", "toole_anim_style", "toole_anim_int", "toole_anim_fx", "toole_anim_big", "toole_anim_casc", "toole_anim_down", "toole_anim_hap", "toole_anim_bg2"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { } });
       sync(); vib(12); playMock();
     });
   }

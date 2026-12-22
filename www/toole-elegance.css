@@ -6,11 +6,13 @@
 #scrChat .m.me,#scrGroup .m.me{border-radius:20px 20px 6px 20px!important}
 #scrChat .bar input,#scrGroup .bar input{border-radius:24px!important}
 @keyframes tlIn{from{opacity:0;transform:translateY(6px)}}
-.tl-fx{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.16;display:none}
-body[data-fx="aurore"] .tl-fx{display:block;background:linear-gradient(120deg,#00c2ff,#7c3aed,#00d6a3,#00c2ff);background-size:300% 300%;animation:tlAur 14s ease infinite alternate}
-body[data-fx="bulles"] .tl-fx{display:block;opacity:.3;background-image:radial-gradient(circle,#00a8e8 5px,transparent 6px),radial-gradient(circle,#7c3aed 8px,transparent 9px);background-size:110px 160px,170px 240px;animation:tlUp 24s linear infinite}
-@keyframes tlAur{to{background-position:100% 100%}}
-@keyframes tlUp{to{background-position:0 -960px,0 -960px}}
-.tl-btn{flex:none;margin-left:auto;padding:5px 10px;border-radius:14px;font-size:12px;border:1px solid currentColor;cursor:pointer}
-body.tl-stop .tl-fx,body.tl-stop #scrChat .m,body.tl-stop #scrGroup .m{animation:none!important}
-@media (prefers-reduced-motion:reduce){.tl-fx,#scrChat .m,#scrGroup .m{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#scrChat .m,#scrGroup .m{animation:none!important}}
+/* Panneau Animations : sobre */
+html body #tca-page .tca-prev,html body #tca-page .tca-try,html body #tca-page .tca-game,html body #tca-page h3:nth-of-type(5),html body #tca-page h3:nth-of-type(6),html body #tca-page .tca-c i,html body #tca-page .tca-c small{display:none!important}
+html body #tca-page h3{margin:22px 16px 10px!important;font-size:15px!important;font-weight:700!important;text-transform:none!important;letter-spacing:0!important}
+html body #tca-page .tca-grid{display:flex!important;flex-wrap:wrap!important;gap:8px!important;padding:0 16px!important;margin:0!important}
+html body #tca-page .tca-c{display:flex!important;align-items:center!important;gap:6px!important;width:auto!important;min-height:0!important;padding:9px 16px!important;border-radius:22px!important;box-shadow:none!important;border:1px solid rgba(127,127,127,.3)!important}
+html body #tca-page .tca-c b{font-size:14px!important;font-weight:600!important;margin:0!important}
+html body #tca-page .tca-c em{display:none!important}
+html body #tca-page .tca-c.on{background:#0a7bd6!important;border-color:#0a7bd6!important}
+html body #tca-page .tca-c.on b{color:#fff!important}
