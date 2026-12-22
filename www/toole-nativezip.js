@@ -18,7 +18,6 @@ var r=await fetch(url);if(!r.ok)throw new Error("lecture sortie");
 var b=await r.blob();
 try{await FS.deleteFile({path:name,directory:"CACHE"})}catch(e){}
 return b}
-window.tooleZipRun=run;
 window.tooleZip=function(f,w,h,dur){
 try{toast("Compression en cours…")}catch(e){}
 return run(f).then(function(b){
