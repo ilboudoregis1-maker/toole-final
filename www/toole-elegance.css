@@ -19,3 +19,9 @@ html body #tca-page .tca-c.on b{color:#fff!important}
 .vbub .vsl{flex:1;min-width:90px;margin:0;padding:0;height:30px;background:transparent;border:0;accent-color:#0a7bd6;touch-action:none}
 .m.me .vbub .vsl{accent-color:#fff}
 .vbub .vctl{justify-content:center;gap:24px}
+/* Divertissement et Studio */
+html body #tvFeed .tvh{gap:10px;padding-left:12px;padding-right:12px}
+html body #tvFeed .tvt button{border-radius:18px!important;padding:7px 14px!important;font-weight:600!important;box-shadow:none!important}
+html body #tvFeed .tvt button.on{background:#fff!important;color:#0b1220!important}
+html body #tvFeed .tvh .sq{width:40px!important;height:40px!important;border-radius:50%!important;background:rgba(0,0,0,.4)!important;border:0!important;box-shadow:none!important}
+html body #tzCam button,html body #tzEd button{border-radius:22px!important;box-shadow:none!important;text-shadow:none!important;font-weight:600!important}

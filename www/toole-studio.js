@@ -321,7 +321,7 @@ function openCam(){
   gal.onclick=function(){if(recording)return;close();goPublish(null)};
   var mrMime="";function startRec(){
     if(!stream){toast("Caméra pas prête");return}
-    var mt=pickMime();mrMime=mt||"";try{mr=new MediaRecorder(window.snapRecStream?window.snapRecStream(stream):stream,mt?{mimeType:mt,videoBitsPerSecond:6000000}:{videoBitsPerSecond:6000000})}catch(e){toast("Enregistrement impossible ici");return}
+    var mt=pickMime();mrMime=mt||"";try{mr=new MediaRecorder(window.snapRecStream?window.snapRecStream(stream):stream,mt?{mimeType:mt,videoBitsPerSecond:2500000}:{videoBitsPerSecond:2500000})}catch(e){toast("Enregistrement impossible ici");return}
     chunks=[];mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
     mr.onstop=function(){var dur=(Date.now()-t0)/1000;if(cancelled)return;
       if(dur<1){toast("Trop court : maintiens plus longtemps");o.classList.remove("rc");return}

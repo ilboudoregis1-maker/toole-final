@@ -488,7 +488,7 @@ pause();await aud();var M=MAXS();if(total()>M+.3)toast("Durée limitée à "+M+"
 S.ex=true;S.cancel=0;S.lim=Math.min(total(),M);setRes(W,H);Q(".pg").classList.add("on");
 var cs=CV.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(function(t){cs.addTrack(t)});
 var mt=pickMime(),rec,ch=[],res=null;
-try{rec=new MediaRecorder(cs,mt?{mimeType:mt,videoBitsPerSecond:8000000,audioBitsPerSecond:192000}:{videoBitsPerSecond:8000000,audioBitsPerSecond:192000})}
+try{rec=new MediaRecorder(cs,mt?{mimeType:mt,videoBitsPerSecond:3000000,audioBitsPerSecond:128000}:{videoBitsPerSecond:3000000,audioBitsPerSecond:128000})}
 catch(e){toast("Export impossible ici");S.ex=false;setRes(360,640);if(R)Q(".pg").classList.remove("on");return null}
 rec.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
 var stopped=new Promise(function(ok){rec.onstop=ok});
