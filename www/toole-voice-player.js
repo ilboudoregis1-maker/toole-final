@@ -366,7 +366,9 @@
     }
     sl.oninput = function () { sl._drag = true; DRAG[path] = sl.value / 1000; paint(path); };
     sl.onchange = function () { var r = sl.value / 1000; sl._drag = false; delete DRAG[path]; seek(function () { return r; }); };
-    row.appendChild(skip(-10)); row.appendChild(sl); row.appendChild(skip(10)); w.appendChild(row);
+    row.appendChild(skip(-10)); row.appendChild(skip(10)); w.appendChild(row);
+    w.replaceChild(sl, wr); sl.className = "vsl";
+    ["touchstart", "touchmove", "touchend", "pointerdown", "pointermove", "pointerup", "click"].forEach(function (n) { sl.addEventListener(n, function (ev) { ev.stopPropagation(); }); });
     ["touchstart", "touchmove", "touchend", "pointerdown", "pointermove", "pointerup", "click"].forEach(function (n) {
       row.addEventListener(n, function (ev) { ev.stopPropagation(); });
     });

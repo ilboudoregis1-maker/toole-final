@@ -16,3 +16,6 @@ html body #tca-page .tca-c b{font-size:14px!important;font-weight:600!important;
 html body #tca-page .tca-c em{display:none!important}
 html body #tca-page .tca-c.on{background:#0a7bd6!important;border-color:#0a7bd6!important}
 html body #tca-page .tca-c.on b{color:#fff!important}
+.vbub .vsl{flex:1;min-width:90px;margin:0;padding:0;height:30px;background:transparent;border:0;accent-color:#0a7bd6;touch-action:none}
+.m.me .vbub .vsl{accent-color:#fff}
+.vbub .vctl{justify-content:center;gap:24px}
